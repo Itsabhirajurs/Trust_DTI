@@ -327,3 +327,32 @@ The older running log in `docs/archive/CLAUDE_CODE_BRIEFING.md` Part 8 stays as 
 ## 2026-09-21 · Project skeleton
 **Where:** GitHub · **Stage / project week:** Week 1 start
 **Done:** folder structure committed (`84c2b23`). A local-only commit `c3fa1f0` (a Jupyter-only `pip freeze`) was never pushed and was deliberately not carried over (D-004).
+
+
+## 2026-11-29 · Week 12 integration, evidence review and disease-first prototype
+
+**Where:** local Windows research workstation; documentation branch `reports/week12-progress-update` · **Stage / project week:** Week 12 / V1 integration and progress reporting
+
+**Done:**
+- Integrated the V1 ChemBERTa + ESM-2 fusion inference package with four split-specific checkpoints and calibration/scaler artifacts.
+- Ran the Fusion V1 predictor tests: 14 passed. A real-pair CPU parity smoke test reproduced the saved calibrated probability within the 0.005 tolerance (absolute difference approximately 0.00013); the conformal set matched.
+- Ran the selected full TrustDTI regression suite: 99 passed, 1 deselected.
+- Completed human review of eight unique candidate–publication pairs: seven SUPPORT, one UNKNOWN, zero CONTRADICT. All reviewed items were DISEASE_CONTEXT records.
+- Consolidated the four-policy pilot results: fixed 3 exposures; uncertainty_only 0; disease_only 8; combined 4; 15 total strategy exposures and eight unique candidate–publication pairs. The observed precision values are descriptive only; no counter-evidence was retrieved and no adaptive-retrieval benefit is claimed.
+- Built and locally demonstrated a disease-first Streamlit/Cytoscape prototype using DuckDB queries over five local Parquet datasets. Disease search, graph generation, protein/compound profiles and pair-level Fusion V1 prediction were demonstrated.
+- Tested bilateral breast cancer (EFO_0022984): 5 protein nodes, 25 compound nodes, 22 measured ACTIVE and 3 measured INACTIVE links. Tested pheochromocytoma/paraganglioma syndrome 4 (MONDO_0007273): 15 protein nodes, 75 compound nodes, 50 measured ACTIVE and 25 measured INACTIVE links.
+- Prepared the Week 12 progress report, form entries, activity log, execution evidence and infographic.
+
+**Found:**
+- Fusion V1 improved raw ROC-AUC over the selected Morgan + family baseline on all four row-capped pilot splits: random 0.8096→0.8663; drug-cold 0.7782→0.8698; target-cold 0.8002→0.8343; temporal 0.6108→0.7084.
+- Temporal uncertainty remains a limitation: Fusion V1 empirical conformal coverage was 80.72% overall, with 95.19% ACTIVE and 67.98% INACTIVE classwise coverage.
+- The evidence sample remains narrow and does not test counter-evidence retrieval: all eight reviewed unique pairs were disease-context records, with no CONTRADICT labels.
+- The prototype is a view over local curated Parquet datasets; it does not yet ingest new API data or maintain a real-time graph.
+
+**Changed vs plan:** the work shifted from model/algorithm construction to local inference integration, disease-first graph exploration and documentation. The central research question—whether uncertainty- and disease-guided retrieval improves evidence precision and counter-evidence recall—remains unresolved.
+
+**Decisions:** preserve Network 1 measured labels, Network 2 curated associations and model-predicted edges as separate relationship types. Keep UNKNOWN distinct from CONTRADICT. Do not infer clinical utility, future conformal guarantees or adaptive retrieval benefit from the present pilot. LLM explanations and explainable-AI attribution remain future work.
+
+**Open / next:** improve literature query coverage; retrieve and annotate a broader mechanistic/counter-evidence set; repeat matched-budget retrieval/evaluation; run multi-seed and ablation experiments; refine the graph UI and complete the end-to-end demonstration.
+
+**For the owner to understand:** TrustDTI now connects the data, trained prediction model, disease association layer and a local interactive explorer. This is a meaningful engineering milestone, but the most important scientific question is not yet answered because the reviewed literature sample is small and contains no counter-evidence.
