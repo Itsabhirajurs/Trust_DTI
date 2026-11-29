@@ -39,6 +39,22 @@ Enter actual hours from personal/team time records. Hours have not been inferred
 
 A useful DTI system needs more than a probability score. Curated interaction labels, realistic train/test splits, probability calibration, prediction sets and disease context must be kept separate and traceable. The current fusion pilot shows improved ROC-AUC over the selected classical baseline on four sampled splits, but it also exposes temporal calibration weaknesses. The retrieval pilot shows that a technically working API can still return an unbalanced evidence set; search coverage and evidence type matter. Human review and transparent UNKNOWN labels are essential before making claims about evidence quality.
 
+## GitHub Repository / Supporting Links
+
+Repository: https://github.com/Itsabhirajurs/Trust_DTI
+Week 12 documentation branch: https://github.com/Itsabhirajurs/Trust_DTI/tree/reports/week12-progress-update
+Week 12 report folder: https://github.com/Itsabhirajurs/Trust_DTI/tree/reports/week12-progress-update/reports/week12
+Project status: https://github.com/Itsabhirajurs/Trust_DTI/blob/reports/week12-progress-update/docs/STATUS.md
+
+## Supporting Documents
+
+- Editable DOCX report and PDF report: included in the downloadable TrustDTI Week 12 report pack.
+- Markdown report: `reports/week12/Week_12_Progress_Report.md`
+- Form entries: `reports/week12/Week_12_Form_Entries.md`
+- Activity log: `reports/week12/Week_12_Activity_Log.md`
+- Infographic source: `reports/week12/WEEK12_INFOGRAPHIC.svg`
+- Execution evidence: `reports/week12/WEEK12_EXECUTION_EVIDENCE.json`
+
 ## Submission Note
 
 This is a Week 12 progress update. It does not claim external or experimental validation, clinical efficacy, a proven adaptive-retrieval advantage, real-time knowledge-graph updates or LLM-based explanation.
