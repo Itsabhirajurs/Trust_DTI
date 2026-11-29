@@ -16,12 +16,14 @@ This directory consolidates experimental results, validation manifests, and form
 | [week09/](week09/) | Course Week 9 | Open Targets identifier bridge and Network 2 preparation | Mapping audits and bridge outputs |
 | [week10/](week10/) | Course Week 10 | Full direct-association extraction, overall-direct anchor, QA correction and adaptive retrieval prototype | Report, infographic, form entries, reproduction guide and extraction summaries |
 | [week11/](week11/) | Course Week 11 | Data-backed Network 2 validation, fixed label-blind candidate run, initial four-policy literature retrieval and query diagnostics; human annotation/evaluation remain open | Interim report, SVG infographic, activity log, form entries, diagnostic note, evidence JSON and checklist |
+| [week12/](week12/) | Course Week 12 | Fusion V1 inference integration, small human-reviewed evidence pilot and disease-first local Streamlit prototype | Progress report, form entries, activity log, execution evidence JSON and SVG infographic |
 | [_build/](_build/) | Tooling | Automated figure and PDF rendering scripts | Figure and report build tools |
 
 ## Weekly engineering milestones
 
 - Week 9: Open Targets identifier bridge and Network 2 preparation.
 - Week 10: Full direct-association extraction, overall-direct anchor, null-sentinel QA correction and adaptive retrieval prototype.
-- Week 11: Local Network 2 validator passed 17/17; nine label-blind candidates generated; initial four-policy Europe PMC run and compound/query diagnostics completed. Retrieval quality remains under investigation; blinded annotation and matched-policy evaluation are pending.
+- Week 11: Local Network 2 validator passed 17/17; nine label-blind candidates generated; initial four-policy Europe PMC run and compound/query diagnostics completed.
+- Week 12: Fusion V1 inference integration passed local tests and a real-pair CPU parity smoke test; the selected regression suite reported 99 passed and 1 deselected; a disease-first local Streamlit prototype was demonstrated; eight unique candidate–publication pairs were human-reviewed (7 SUPPORT, 1 UNKNOWN, 0 CONTRADICT). The evidence set is disease-context-only, so adaptive-retrieval benefit remains unproven.
 
 See each weekly folder README for its full report pack.
