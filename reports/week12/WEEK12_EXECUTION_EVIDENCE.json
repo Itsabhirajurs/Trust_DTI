@@ -1,0 +1,163 @@
+{
+  "project": "TrustDTI",
+  "reporting_week": "Week 12",
+  "reporting_date": "2026-11-29",
+  "evidence_window": "2026-11-23 to 2026-11-29; exact hours not recorded",
+  "team": [
+    {
+      "name": "Abhishek Raj Urs KS",
+      "register_number": "25PG00003"
+    },
+    {
+      "name": "Acchutha KS",
+      "register_number": "25PG00004"
+    }
+  ],
+  "guide": "Dr. Shubhada Hegde, Associate Professor, School of Biosciences",
+  "network1": {
+    "rows": 1905586,
+    "compounds": 1006840,
+    "proteins": 2312,
+    "active": 748430,
+    "inactive": 1157156,
+    "prior_validation_checks_passed": 13
+  },
+  "network2": {
+    "release": "Open Targets 26.09",
+    "bridge_targets": 2295,
+    "source_specific_rows": 1739224,
+    "overall_direct_rows": 1633220,
+    "disease_ids": 21268,
+    "critical_validation_passed": 17,
+    "critical_validation_total": 17,
+    "warnings": 0
+  },
+  "fusion_v1": {
+    "compound_encoder": "DeepChem/ChemBERTa-77M-MLM",
+    "compound_dim": 384,
+    "compounds_embedded": 28315,
+    "compounds_available": 28332,
+    "overlength_excluded": 17,
+    "protein_encoder": "facebook/esm2_t6_8M_UR50D",
+    "protein_dim": 320,
+    "human_proteins_embedded": 1807,
+    "long_proteins_chunked": 274,
+    "fusion_feature_dim": 704,
+    "splits": {
+      "random": {
+        "train": 4996,
+        "calibration": 1000,
+        "test": 1997,
+        "baseline_roc_auc": 0.8096,
+        "fusion_roc_auc": 0.8663
+      },
+      "drugcold": {
+        "train": 4999,
+        "calibration": 1000,
+        "test": 1999,
+        "baseline_roc_auc": 0.7782,
+        "fusion_roc_auc": 0.8698
+      },
+      "targetcold": {
+        "train": 4997,
+        "calibration": 1000,
+        "test": 1999,
+        "baseline_roc_auc": 0.8002,
+        "fusion_roc_auc": 0.8343
+      },
+      "temporal": {
+        "train": 4999,
+        "calibration": 999,
+        "test": 1997,
+        "baseline_roc_auc": 0.6108,
+        "fusion_roc_auc": 0.7084
+      }
+    },
+    "empirical_coverage_percent": {
+      "random": 89.38,
+      "drugcold": 88.99,
+      "targetcold": 93.35,
+      "temporal": 80.72
+    },
+    "temporal_active_coverage_percent": 95.19,
+    "temporal_inactive_coverage_percent": 67.98,
+    "repeat_seed_runs": false,
+    "external_validation": false
+  },
+  "retrieval_pilot": {
+    "candidate_count": 9,
+    "budget_cap_per_candidate": 5,
+    "strategies": [
+      "fixed",
+      "uncertainty_only",
+      "disease_only",
+      "combined"
+    ],
+    "strategy_exposures": 15,
+    "unique_candidate_publication_pairs": 8,
+    "records_by_strategy": {
+      "fixed": 3,
+      "uncertainty_only": 0,
+      "disease_only": 8,
+      "combined": 4
+    },
+    "human_annotations": {
+      "SUPPORT": 7,
+      "CONTRADICT": 0,
+      "UNKNOWN": 1
+    },
+    "all_category": "DISEASE_CONTEXT",
+    "counter_evidence_retrieved": false,
+    "adaptive_benefit_claim_supported": false
+  },
+  "fusion_integration": {
+    "unit_tests_passed": 14,
+    "real_pair_cpu_smoke_test": "PASS",
+    "probability_difference": 0.0001298,
+    "tolerance": 0.005
+  },
+  "regression": {
+    "passed": 99,
+    "deselected": 1
+  },
+  "prototype": {
+    "framework": "Streamlit",
+    "graph": "Cytoscape",
+    "query_engine": "DuckDB",
+    "datasets_detected": 5,
+    "disease_examples": {
+      "EFO_0022984": {
+        "name": "bilateral breast cancer",
+        "proteins": 5,
+        "compounds": 25,
+        "active_links": 22,
+        "inactive_links": 3
+      },
+      "MONDO_0007273": {
+        "name": "pheochromocytoma/paraganglioma syndrome 4",
+        "proteins": 15,
+        "compounds": 75,
+        "active_links": 50,
+        "inactive_links": 25
+      }
+    },
+    "prediction_smoke_test": {
+      "protein": "BRCA1 P38398",
+      "model": "Fusion V1 targetcold CPU",
+      "p_active": 0.171,
+      "label": "INACTIVE",
+      "conformal_set": "INACTIVE",
+      "not_independent_validation": true
+    }
+  },
+  "not_completed_or_not_claimed": [
+    "repeat-seed fusion evaluation",
+    "external prospective or experimental validation",
+    "adaptive retrieval improvement",
+    "mechanistic and counter-evidence coverage in reviewed sample",
+    "real-time API ingestion/continuous graph update",
+    "LLM synthesis and explainable-AI attribution",
+    "clinical or therapeutic recommendations"
+  ],
+  "development_hours": "Not available; enter from the team's own time records."
+}
