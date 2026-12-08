@@ -548,6 +548,8 @@ export interface components {
             conformal_set_size: number;
             marginal_conformal_set?: string[] | null;
             marginal_conformal_set_text?: string | null;
+            marginal_quantile?: number | null;
+            class_conditional_quantiles?: number[] | null;
             calibration_alpha: number;
             calibration_quantile?: number | null;
             calibration_method?: string;
