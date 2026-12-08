@@ -610,7 +610,7 @@ function FullDatasetSplitTable({ status }: { status: FusionStatusData }) {
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement("a");
     anchor.href = url;
-    anchor.download = "week12_fusion_v1_split_metrics.csv";
+    anchor.download = status.variant === "full" ? "fusion_v1_1_full_split_metrics.csv" : "week12_fusion_v1_split_metrics.csv";
     document.body.appendChild(anchor);
     anchor.click();
     anchor.remove();
@@ -622,16 +622,17 @@ function FullDatasetSplitTable({ status }: { status: FusionStatusData }) {
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border/80 px-5 py-4">
         <div>
           <p className="text-sm font-semibold text-ink">
-            Week 12 Fusion V1 pilot benchmark
+            {status.variant === "full" ? "Fusion V1.1 full-cohort benchmark" : "Week 12 Fusion V1 pilot benchmark"}
           </p>
           <p className="mt-0.5 text-xs leading-5 text-muted">
-            Original row-capped split checkpoints. Each split is a separate
-            model; metrics are the saved Week 12 pilot results, not full-dataset training.
+            {status.variant === "full"
+              ? "Seed-42 full eligible training partitions. Each split is a separate model with its own scaler and calibration."
+              : "Original row-capped split checkpoints. Each split is a separate model; metrics are the saved Week 12 pilot results."}
           </p>
         </div>
         <div className="flex items-center gap-2">
           <Badge tone="purple" size="sm" dot>
-            5k pilot
+            {status.variant === "full" ? "Full seed 42" : "5k pilot"}
           </Badge>
           <Button variant="secondary" size="sm" onClick={handleDownload}>
             <Download aria-hidden />
@@ -652,7 +653,7 @@ function FullDatasetSplitTable({ status }: { status: FusionStatusData }) {
             <TableHead className="text-right">Accuracy</TableHead>
             <TableHead className="text-right">Balanced acc.</TableHead>
             <TableHead className="text-right">ROC-AUC</TableHead>
-            <TableHead className="text-right">Empirical cov.</TableHead>
+            <TableHead className="text-right">{status.variant === "full" ? "Mondrian cov." : "Empirical cov."}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
