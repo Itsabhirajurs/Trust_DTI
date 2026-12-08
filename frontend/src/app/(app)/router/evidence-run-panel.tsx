@@ -39,6 +39,15 @@ export function EvidenceRunPanel({ run, onAnnotate, isAnnotating }: Props) {
         </div>
       </Card>
 
+      {run.routing.manual_override ? (
+        <Card className="border-amber/40 bg-amber-soft/30 p-4">
+          <p className="text-sm font-semibold text-ink">Manual STOP override applied</p>
+          <p className="mt-1 text-xs leading-5 text-muted">
+            The model's prediction and automatic STOP policy were preserved. The reviewer explicitly requested a limited search for counter-evidence and general context.
+          </p>
+        </Card>
+      ) : null}
+
       <Card className="space-y-2 p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="font-semibold text-ink">Europe PMC retrieval execution</h3>
