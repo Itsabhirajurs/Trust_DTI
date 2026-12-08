@@ -201,36 +201,50 @@ export function ScoringView({
         title={
           liveEnabled
             ? variant === "full"
-              ? "Full-dataset checkpoint unavailable"
-              : "Week 12 Fusion V1 checkpoint"
+              ? "Fusion V1.1 · full-cohort checkpoint"
+              : "Week 12 Fusion V1 · row-capped pilot"
             : "Precomputed review set"
         }
         icon={ShieldAlert}
       >
         {liveEnabled ? (
           <>
-            <p>
-              Scores, recorded metrics, and this banner use the preserved Week 12
-              ChemBERTa + ESM-2 Fusion V1 model identified as{" "}
-              <span className="font-mono text-xs">
-                {provenance.modelId ?? "unknown"}
-              </span>
-              . The four split-specific Week 12 checkpoints and their saved Platt/conformal calibration artifacts are loaded locally.
-              Treat the output as triage evidence, not a verdict. Check the split
-              and model ID before comparing scores, and treat a wide or empty
-              conformal set as a stop signal for confident claims.
-            </p>
-            <p className="mt-2">
-              Network 1 has 1,905,586 measured pairs, but this checkpoint was trained
-              on a row-capped pilot: approximately 5,000 training, 1,000 calibration
-              and 2,000 test rows per split. The full-dataset Fusion V1 checkpoint
-              is not available; the dataset count is not the training count.
-            </p>
+            {variant === "full" ? (
+              <>
+                <p>
+                  Scores and recorded metrics use the full-cohort seed-42 model{" "}
+                  <span className="font-mono text-xs">{provenance.modelId ?? "unknown"}</span>.
+                  It uses frozen ChemBERTa + ESM-2 encoders, a 704→256→2 MLP,
+                  a split-specific StandardScaler, temperature scaling and
+                  Mondrian class-conditional conformal prediction.
+                </p>
+                <p className="mt-2">
+                  Each split was trained on its complete eligible training partition.
+                  Calibration and test rows remain separate. This is a local
+                  reproduction, not the original Week 12 checkpoint or external validation.
+                  Temporal conformal coverage is materially below the nominal 90% target.
+                </p>
+              </>
+            ) : (
+              <>
+                <p>
+                  Scores and recorded metrics use the preserved Week 12 ChemBERTa + ESM-2
+                  pilot model identified as{" "}
+                  <span className="font-mono text-xs">{provenance.modelId ?? "unknown"}</span>.
+                  It uses the row-capped training partitions and saved Platt/conformal
+                  calibration artifacts. Treat outputs as research prioritisation signals,
+                  not verdicts.
+                </p>
+                <p className="mt-2">
+                  Network 1 has 1,905,586 measured pairs, but this pilot used approximately
+                  5,000 training, 1,000 calibration and 2,000 test rows per split.
+                </p>
+              </>
+            )}
             {!provenance.agrees ? (
               <p className="mt-1 text-xs font-semibold text-amber">
-                Provenance mismatch: metrics report{" "}
-                {provenance.metricsModelId ?? "unknown"} while the scorer reports{" "}
-                {provenance.statusModelId ?? "unknown"}. Do not compare the two.
+                Provenance mismatch: metrics report {provenance.metricsModelId ?? "unknown"}
+                while the scorer reports {provenance.statusModelId ?? "unknown"}. Do not compare the two.
               </p>
             ) : null}
           </>
@@ -248,7 +262,7 @@ export function ScoringView({
           title="Recorded test metrics"
           description={
             variant === "full"
-              ? "Week 12 row-capped pilot test metrics for the selected split."
+              ? "Full-cohort held-out test metrics for the selected split. Not external validation."
               : "Recorded metrics for the selected split. These are row-capped pilot results, not external validation."
           }
           actions={
@@ -260,7 +274,7 @@ export function ScoringView({
               <Badge tone={metricsUnavailable ? "amber" : "purple"} dot>
                 {metricsUnavailable
                   ? "Metrics unavailable"
-                  : "Week 12 V1 pilot"}
+                  : variant === "full" ? "Fusion V1.1 full cohort" : "Week 12 V1 pilot"}
               </Badge>
             </>
           }
