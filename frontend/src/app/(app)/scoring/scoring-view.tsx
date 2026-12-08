@@ -954,9 +954,16 @@ function ScoreResult({
   return (
     <div className="space-y-5">
       {outcome.isAbstain ? (
-        <Alert tone="danger" title="Abstain" icon={ShieldAlert}>
-          Neither class is included at alpha {alpha?.toFixed(2) ?? "0.10"}. Do
-          not force this pair into a label.
+        <Alert tone="danger" title="Abstain · Mondrian set is empty" icon={ShieldAlert}>
+          {data.variant === "full" ? (
+            <>
+              Neither class met its class-conditional threshold at alpha {alpha?.toFixed(2) ?? "0.10"}.
+              The separate marginal set is {data.marginal_conformal_set_text ?? "not reported"}.
+              The larger probability does not override this abstention; the Evidence Router uses the Mondrian set.
+            </>
+          ) : (
+            <>Neither class is included at alpha {alpha?.toFixed(2) ?? "0.10"}. Do not force this pair into a label.</>
+          )}
         </Alert>
       ) : null}
       {outcome.isAmbiguous ? (
@@ -991,7 +998,7 @@ function ScoreResult({
         <ScoreStat
           label={
             <span className="inline-flex items-center gap-1">
-              Conformal prediction set
+              {data.variant === "full" ? "Mondrian prediction set" : "Conformal prediction set"}
               <HelpTip
                 term={contextHelp.uncertainty.term}
                 definition={contextHelp.uncertainty.definition}
@@ -999,7 +1006,9 @@ function ScoreResult({
             </span>
           }
           value={outcome.label}
-          note={`Prediction set: ${data.conformal_set_text || "not reported"}`}
+          note={data.variant === "full"
+            ? `Mondrian: ${data.conformal_set_text || "not reported"} · marginal: ${data.marginal_conformal_set_text || "not reported"}`
+            : `Prediction set: ${data.conformal_set_text || "not reported"}`}
           icon={outcome.isAbstain ? ShieldAlert : ShieldCheck}
           tone={outcome.tone}
         />
@@ -1055,6 +1064,14 @@ function ScoreResult({
                 <DetailRow
                   label="Marginal quantile"
                   value={data.marginal_quantile?.toFixed(3) ?? "Not reported"}
+                />
+                <DetailRow
+                  label="Marginal conformal set"
+                  value={data.marginal_conformal_set_text ?? "Not reported"}
+                />
+                <DetailRow
+                  label="Mondrian conformal set"
+                  value={data.conformal_set_text || "Not reported"}
                 />
               </>
             ) : (
