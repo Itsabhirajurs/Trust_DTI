@@ -32,6 +32,11 @@ const meta = {
     candidatesPending: false,
     onRetryCandidates: () => undefined,
     isFetching: false,
+    showHistoricalPilot: false,
+    evidenceRunPending: false,
+    onRetryEvidenceRun: () => undefined,
+    onAnnotateEvidence: async () => undefined,
+    isAnnotating: false,
   },
   decorators: [
     (Story) => (
