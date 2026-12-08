@@ -1,7 +1,8 @@
-"""Read-only data services for the local TrustDTI API.
+"""Local research services for the TrustDTI API.
 
-All logic reuses the shared read-only data helpers. The API does not regenerate
-artifacts, open sealed cases or read blinded annotation sheets.
+Curated datasets and source model artifacts are read-only. The service also
+runs the preserved Week 12 pilot or full-cohort Fusion V1.1 inference, live
+Europe PMC retrieval, and local human evidence annotations.
 """
 
 from __future__ import annotations
@@ -52,6 +53,7 @@ CORE_ARTIFACTS = {
 OPTIONAL_ARTIFACTS = {
     "Open Targets disease metadata": data_access.DISEASE_METADATA,
     "Week 12 Fusion V1 manifest": data_access.FUSION_MANIFEST,
+    "Fusion V1.1 full-cohort manifest": data_access.config.ARTIFACT_ROOT / "models" / "fusion_v1_full" / "manifest.json",
     "Standardized compound structures": data_access.COMPOUNDS,
     "Human protein sequences": data_access.SEQUENCES,
     "ChEMBL 37 SQLite (optional names)": data_access.config.CHEMBL_DB,
@@ -120,7 +122,9 @@ def _notices() -> list[str]:
         "Disease links are curated Open Targets associations, not causal probabilities.",
         "Compound links are measured Network 1 assay labels, not literature evidence.",
         "Human annotation remains in progress; no adaptive-retrieval benefit is claimed.",
-        "Live predictions use the preserved Week 12 ChemBERTa + ESM-2 Fusion V1 checkpoint bundle with split-specific Platt calibration and conformal thresholds.",
+        "Fusion V1.1 full-scale seed-42 inference uses frozen ChemBERTa + ESM-2, split-specific StandardScalers, temperature scaling and Mondrian conformal sets when its local artifacts are installed.",
+        "The preserved Week 12 row-capped Platt-calibrated Fusion V1 pilot remains available as a separate comparator; the full-scale V1.1 split checkpoints are separate models, not an ensemble.",
+        "Full-scale temporal Mondrian coverage is materially below nominal 90%; temporal sets require cautious interpretation.",
         "The four row-capped split checkpoints are separate models, not an ensemble; results are research prioritisation signals, not proof of binding or efficacy.",
     ]
 
