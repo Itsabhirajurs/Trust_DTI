@@ -166,7 +166,12 @@ export function ScoringView({
   liveEnabled?: boolean;
 }) {
   if (!status.available) {
-    return <ScoringUnavailable status={status} />;
+    return (
+      <ScoringUnavailable
+        status={status}
+        onSelectPilot={() => onVariantChange?.("reproduction")}
+      />
+    );
   }
 
   const summary = fusionTestSummary(metrics);
@@ -491,7 +496,13 @@ function PublicScoringPanel({
   );
 }
 
-function ScoringUnavailable({ status }: { status: FusionStatusData }) {
+function ScoringUnavailable({
+  status,
+  onSelectPilot,
+}: {
+  status: FusionStatusData;
+  onSelectPilot: () => void;
+}) {
   const missing = status.missing?.length
     ? status.missing.join(", ")
     : "fusion artifact manifest";
@@ -525,9 +536,16 @@ function ScoringUnavailable({ status }: { status: FusionStatusData }) {
               Rebuild the local model
             </p>
             <pre className="mt-2 overflow-x-auto rounded-md border border-border bg-[#f8fbfd] px-3 py-2 text-xs text-ink">
-              The full-dataset checkpoint is not part of the preserved Week 12 model bundle. Select the Week 12 Fusion V1 pilot model to run predictions.
+              {status.variant === "full"
+                ? "Import the teammate's full-scale Fusion V1.1 checkpoint bundle using scripts/dev/import_fusion_v1_full_package.ps1. The application will not substitute the pilot automatically."
+                : "The selected Week 12 pilot artifact bundle is not available in the local artifact workspace."}
             </pre>
             <div className="mt-4 flex flex-wrap gap-2">
+              {status.variant === "full" ? (
+                <Button variant="secondary" onClick={onSelectPilot}>
+                  Use Week 12 pilot model
+                </Button>
+              ) : null}
               <Button variant="secondary" asChild>
                 <Link href="/models">
                   Review recorded evidence
