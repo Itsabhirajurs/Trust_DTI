@@ -900,8 +900,8 @@ function ModelIdentityCard({
       <div className="mt-3 rounded-md border border-border bg-[#f8fbfd] p-3">
         <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">
           {status.variant === "full"
-            ? "Full-dataset Fusion V1 is unavailable"
-            : "Preserved Week 12 Fusion V1 checkpoint"}
+            ? "Fusion V1.1 · full-cohort seed 42"
+            : "Preserved Week 12 Fusion V1 pilot checkpoint"}
         </p>
         <p className="mt-1 break-all font-mono text-xs leading-5 text-ink">
           {status.model_id ?? "Model ID not reported"}
@@ -918,7 +918,11 @@ function ModelIdentityCard({
             : ""}
         </p>
       </div>
-      {status.not_the_original_week12_checkpoint ? (
+      {status.variant === "full" ? (
+        <p className="mt-3 rounded-md border border-amber/25 bg-amber-soft px-3 py-2 text-xs leading-5 text-[#7c521a]">
+          This is a locally reproduced full-cohort seed-42 checkpoint, separate from the Week 12 pilot. It is not external validation.
+        </p>
+      ) : status.not_the_original_week12_checkpoint ? (
         <p className="mt-3 rounded-md border border-amber/25 bg-amber-soft px-3 py-2 text-xs leading-5 text-[#7c521a]">
           This is the preserved Week 12 research checkpoint. It is a row-capped pilot model, not an externally validated model.
         </p>
@@ -931,13 +935,25 @@ function ModelIdentityCard({
           </dd>
         </div>
         <div className="flex items-center justify-between gap-3">
-          <dt className="text-muted">Pilot caps (train / calibration / test)</dt>
+          <dt className="text-muted">{status.variant === "full" ? "Full-cohort rows (train / calibration / test)" : "Pilot rows (train / calibration / test)"}</dt>
           <dd className="text-right font-semibold tabular-nums text-ink">
             {formatCount(numberValue(caps, "train"))} /{" "}
             {formatCount(numberValue(caps, "calib"))} /{" "}
             {formatCount(numberValue(caps, "test"))}
           </dd>
         </div>
+        {status.variant === "full" ? (
+          <>
+            <div className="flex items-center justify-between gap-3">
+              <dt className="text-muted">Primary seed</dt>
+              <dd className="font-semibold tabular-nums text-ink">{status.seed ?? "Not reported"}</dd>
+            </div>
+            <div className="flex items-center justify-between gap-3">
+              <dt className="text-muted">Calibration</dt>
+              <dd className="text-right font-semibold text-ink">Temperature + Mondrian</dd>
+            </div>
+          </>
+        ) : null}
         <div className="flex items-center justify-between gap-3">
           <dt className="text-muted">Compound encoder</dt>
           <dd className="max-w-[190px] break-words text-right font-semibold text-ink">
