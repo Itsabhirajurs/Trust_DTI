@@ -140,23 +140,23 @@ export const api = {
     request<CandidateListData>(`/api/candidates${queryString(params)}`),
   diseaseCandidates: (diseaseId: string, params: { limit?: number; offset?: number } = {}) =>
     request<DiseaseCandidateList>(
-      \`/api/diseases/\${encodeURIComponent(diseaseId)}/candidates\${queryString(params)}\`,
+      "/api/diseases/" + encodeURIComponent(diseaseId) + "/candidates" + queryString(params),
     ),
 
   scoreDiseaseCandidate: (diseaseId: string, candidateId: string) =>
     request<FusionScoreData>(
-      \`/api/diseases/\${encodeURIComponent(diseaseId)}/candidates/\${encodeURIComponent(candidateId)}/score\`,
+      "/api/diseases/" + encodeURIComponent(diseaseId) + "/candidates/" + encodeURIComponent(candidateId) + "/score",
       { method: "POST" },
     ),
 
   retrieveDiseaseEvidence: (diseaseId: string, candidateId: string, budget = 5) =>
     request<DiseaseEvidenceRun>(
-      \`/api/diseases/\${encodeURIComponent(diseaseId)}/candidates/\${encodeURIComponent(candidateId)}/evidence\${queryString({ budget })}\`,
+      "/api/diseases/" + encodeURIComponent(diseaseId) + "/candidates/" + encodeURIComponent(candidateId) + "/evidence" + queryString({ budget }),
       { method: "POST" },
     ),
 
   evidenceRun: (runId: string) =>
-    request<DiseaseEvidenceRun>(\`/api/evidence-runs/\${encodeURIComponent(runId)}\`),
+    request<DiseaseEvidenceRun>("/api/evidence-runs/" + encodeURIComponent(runId)),
 
   annotateEvidence: (
     runId: string,
@@ -167,7 +167,7 @@ export const api = {
     },
   ) =>
     request<EvidenceArticle>(
-      `/api/evidence-runs/${encodeURIComponent(runId)}/annotations`,
+      "/api/evidence-runs/" + encodeURIComponent(runId) + "/annotations",
       { method: "POST", body: JSON.stringify(body) },
     ),
 
