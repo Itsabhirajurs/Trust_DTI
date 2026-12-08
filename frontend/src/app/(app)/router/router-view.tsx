@@ -74,6 +74,7 @@ export function RouterView({
   candidatesError,
   onRetryCandidates,
   isFetching,
+  showHistoricalPilot,
   evidenceRun,
   evidenceRunPending,
   evidenceRunError,
@@ -99,6 +100,7 @@ export function RouterView({
   candidatesError?: unknown;
   onRetryCandidates: () => void;
   isFetching: boolean;
+  showHistoricalPilot: boolean;
   evidenceRun?: DiseaseEvidenceRun;
   evidenceRunPending: boolean;
   evidenceRunError?: unknown;
@@ -297,6 +299,7 @@ export function RouterView({
         />
       </section>
 
+      {showHistoricalPilot ? (
       <section className="space-y-3">
         <SectionHeader
           title="Historical Week 10 pilot routes"
@@ -393,6 +396,7 @@ export function RouterView({
           </Card>
         )}
       </section>
+      ) : null}
 
       <Card className="p-5">
         <div className="flex items-start gap-3">
