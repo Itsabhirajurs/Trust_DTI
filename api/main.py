@@ -282,19 +282,18 @@ def create_app() -> FastAPI:
         return Envelope(data=data, meta=_meta(request, "local saved Europe PMC evidence run"))
 
     @router.post(
-        "/evidence-runs/{run_id}/annotations/{record_id}",
+        "/evidence-runs/{run_id}/annotations",
         response_model=Envelope[dict],
         tags=["evidence-review"],
     )
     def annotate_evidence(
         request: Request,
         run_id: Annotated[str, Path(min_length=32, max_length=32)],
-        record_id: Annotated[str, Path(min_length=1, max_length=128)],
         payload: Annotated[EvidenceAnnotationRequest, Body()],
     ):
         data = workflow.annotate_evidence_record(
             run_id,
-            record_id,
+            payload.record_id,
             payload.direction_label,
             payload.reviewer_note,
         )
