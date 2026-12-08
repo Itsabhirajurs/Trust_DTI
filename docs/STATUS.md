@@ -1,6 +1,6 @@
 # STATUS: current TrustDTI project state
 
-*Last updated: 2026-11-29. Detailed history is maintained in `PROJECT_LOG.md`.*
+*Last updated: 2026-12-08. Detailed history is maintained in `PROJECT_LOG.md`.*
 
 ## One-line state
 
@@ -49,6 +49,30 @@
 - Every reviewed item was disease-context evidence. No mechanistic or counter-evidence record was present.
 - Descriptive strategy precision: fixed 0.6667 (3 exposures); disease_only 0.875 (8); combined 0.75 (4); uncertainty_only returned zero records, so precision is undefined.
 - These small, evidence-type-limited results do **not** establish that adaptive retrieval improves evidence precision or counter-evidence recall. UNKNOWN is not CONTRADICT; empty retrieval is not biological counter-evidence.
+
+## Next.js / FastAPI disease-aware integration — 8 December 2026
+
+Development is in progress on `feature/disease-aware-retrieval-pipeline`, based on the existing `feature/frontend-integration` branch. The original frontend integration branch and research artifacts are preserved.
+
+Implemented in the development branch:
+- Disease Explorer links the active disease to Candidate Triage.
+- Candidate Triage builds a disease-specific pool by joining all direct Open Targets disease–protein associations to random-split baseline pair keys, and excludes pairs without local standardised SMILES or mapped human UniProt sequences.
+- The old nine-pair Week 10 candidate set is retained as a separately labelled historical pilot, not the default disease candidate set.
+- Selected disease candidates can be scored on demand by the saved Week 12 Fusion V1 random-split checkpoint.
+- The Evidence Router can display saved live retrieval runs, actual Europe PMC article metadata/abstracts, and human SUPPORT / CONTRADICT / UNKNOWN annotations.
+- Europe PMC query expansion uses ChEMBL preferred names and searchable synonyms where available; retrieved records remain UNANNOTATED until human review.
+- Model Evidence separates total available Network 1/Network 2 dataset size from the row-capped Fusion V1 train/calibration/test sample sizes.
+- Empty conformal sets remain low-priority abstentions in the combined intent-budget allocation.
+
+Important validation boundaries:
+- The candidate pool source is the random-split classical-baseline prediction artifact. The classical probability is not displayed as a Fusion V1 prediction.
+- Pair-level overlap between this pair pool and the separate Fusion V1 training subset has not yet been independently audited. Live Fusion scores on this pool are exploratory prioritisation results, not independent test estimates.
+- The Week 12 Fusion V1 checkpoints remain row-capped pilot models: about 5,000 training, 1,000 calibration and 2,000 test rows per split. Full-dataset Fusion V1 is still unavailable; 1,905,586 is the Network 1 measured-pair count, not the Fusion training count.
+- The policy matrix and simulator preview are deterministic rules only. Actual literature retrieval runs only after a disease-linked candidate is scored and the Europe PMC action is triggered.
+- Live run JSON and reviewer annotations are local under `outputs/live_retrieval/` and git-ignored.
+- GitHub CI now includes backend workflow tests and a frontend typecheck/lint/test/build job. A green CI run does not replace the required local data-backed smoke test against the workstation's Parquet files, ChEMBL database and Fusion checkpoints.
+
+The local Windows workflow and runbook are documented in `docs/FRONTEND_BACKEND_INTEGRATION.md`. Do not claim this branch is fully data-validated until the live disease-candidate endpoint, real Fusion scoring, Europe PMC retrieval and annotation round-trip have been run locally.
 
 ## Local prototype
 
