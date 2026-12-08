@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowRight, BookOpen, BrainCircuit, FlaskConical, Search } from "lucide-react";
+import { ArrowRight, BrainCircuit, FlaskConical, Search } from "lucide-react";
 
 import { ApiErrorState, ApiLoadingState } from "@/components/api-states";
 import { Badge } from "@/components/ui/badge";
@@ -33,13 +33,34 @@ type Props = {
 
 export function DiseaseCandidatesContent({ diseaseId, diseaseName }: Props) {
   const router = useRouter();
-  const candidatesQuery = useDiseaseCandidates(diseaseId, { limit: 100, offset: 0 });
+  const [offset, setOffset] = useState(0);
+  const [allItems, setAllItems] = useState<import("@/lib/api/client").DiseaseCandidate[]>([]);
+  const candidatesQuery = useDiseaseCandidates(diseaseId, { limit: 100, offset });
   const scoreMutation = useDiseaseCandidateScore();
   const evidenceMutation = useRetrieveDiseaseEvidence();
   const [selectedId, setSelectedId] = useState("");
   const [search, setSearch] = useState("");
 
-  const items = candidatesQuery.data?.data.items ?? [];
+  useEffect(() => {
+    setOffset(0);
+    setAllItems([]);
+    setSelectedId("");
+    setSearch("");
+    scoreMutation.reset();
+    evidenceMutation.reset();
+  }, [diseaseId]);
+
+  useEffect(() => {
+    const page = candidatesQuery.data?.data.items;
+    if (!page) return;
+    setAllItems((current) => {
+      if (offset === 0) return page;
+      const seen = new Set(current.map((item) => item.candidate_id));
+      return [...current, ...page.filter((item) => !seen.has(item.candidate_id))];
+    });
+  }, [candidatesQuery.data, offset]);
+
+  const items = allItems;
   useEffect(() => {
     if (!selectedId && items.length) setSelectedId(items[0].candidate_id);
   }, [items, selectedId]);
@@ -162,7 +183,7 @@ export function DiseaseCandidatesContent({ diseaseId, diseaseName }: Props) {
                         onClick={() => selectCandidate(item.candidate_id)}
                       >
                         <TableCell>
-                          <p className="max-w-64 truncate font-medium text-ink">{item.drug_name}</p>
+                          <p className="max-w-64 truncate font-medium text-ink">{item.drug_name || item.chembl_id || "Compound " + item.pik.slice(0, 14)}</p>
                           <p className="font-mono text-[11px] text-muted">{item.chembl_id || item.pik.slice(0, 18)}</p>
                         </TableCell>
                         <TableCell>
@@ -179,8 +200,22 @@ export function DiseaseCandidatesContent({ diseaseId, diseaseName }: Props) {
                 </Table>
               </div>
               <p className="text-xs text-muted">
-                Showing {visible.length} of {items.length} loaded pairs ({data.total_pairs.toLocaleString()} total eligible pairs). The candidate pool is paginated at the API boundary; this screen currently loads the first 100.
+                Showing {visible.length} of {items.length.toLocaleString()} loaded pairs ({data.total_pairs.toLocaleString()} total eligible pairs).
               </p>
+              {items.length < data.total_pairs ? (
+                <Button
+                  className="w-full"
+                  variant="outline"
+                  onClick={() => setOffset(items.length)}
+                  loading={candidatesQuery.isFetching}
+                  disabled={candidatesQuery.isFetching}
+                >
+                  Load next 100 candidates
+                </Button>
+              ) : null}
+              {candidatesQuery.isError ? (
+                <ApiErrorState error={candidatesQuery.error} onRetry={() => candidatesQuery.refetch()} />
+              ) : null}
             </Card>
           </section>
 
@@ -190,9 +225,18 @@ export function DiseaseCandidatesContent({ diseaseId, diseaseName }: Props) {
               <Card className="space-y-4 p-5">
                 <div>
                   <Badge tone="blue">Disease association</Badge>
-                  <h3 className="mt-2 text-base font-semibold text-ink">{selected.drug_name}</h3>
+                  <h3 className="mt-2 text-base font-semibold text-ink">{selected.drug_name || selected.chembl_id || "Compound " + selected.pik.slice(0, 14)}</h3>
                   <p className="text-sm text-muted">{selected.gene_symbol} · UniProt {selected.uniprot_accession}</p>
                   <p className="mt-1 text-xs text-muted">{selected.chembl_id || selected.pik}</p>
+                  {selected.search_terms?.length ? (
+                    <p className="mt-1 text-xs text-muted">
+                      Literature search names: {selected.search_terms.join(" · ")}
+                    </p>
+                  ) : (
+                    <p className="mt-1 text-xs text-amber-700">
+                      No ChEMBL search synonym was found; Europe PMC will use the available ChEMBL identifier if present.
+                    </p>
+                  )}
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   <div className="rounded-md border border-border p-3">
