@@ -149,9 +149,9 @@ export const api = {
       { method: "POST" },
     ),
 
-  retrieveDiseaseEvidence: (diseaseId: string, candidateId: string, budget = 5) =>
+  retrieveDiseaseEvidence: (diseaseId: string, candidateId: string, budget = 5, overrideStop = false) =>
     request<DiseaseEvidenceRun>(
-      "/api/diseases/" + encodeURIComponent(diseaseId) + "/candidates/" + encodeURIComponent(candidateId) + "/evidence" + queryString({ budget }),
+      "/api/diseases/" + encodeURIComponent(diseaseId) + "/candidates/" + encodeURIComponent(candidateId) + "/evidence" + queryString({ budget, override_stop: overrideStop }),
       { method: "POST" },
     ),
 
