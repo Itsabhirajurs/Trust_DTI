@@ -1116,24 +1116,6 @@ def fusion_status(variant: str = "reproduction") -> dict:
     if variant_norm == "full":
         return _full_fusion_status()
 
-    if False:
-        return {
-            "available": False,
-            "variant": "full",
-            "missing": ["No full-dataset Fusion V1 checkpoint bundle is included in the preserved Week 12 artifacts."],
-            "model_id": None,
-            "artifact_version": None,
-            "created_utc": None,
-            "description": "Full-dataset Fusion V1 inference is not available in this workspace.",
-            "not_the_original_week12_checkpoint": None,
-            "alpha": None,
-            "sample_caps": {},
-            "encoders": {},
-            "splits": [],
-            "splits_summary": {},
-            "notes": ["The application will not substitute another model or invent full-dataset results."],
-        }
-
     artifact_dir = _fusion_artifact_dir()
     required = [
         "artifact_manifest.json", "training_summary.json", "scalers.json", "calibration.json",
