@@ -114,3 +114,115 @@ def test_smiles_and_human_protein_sequence_validation():
         full.canonicalize_smiles("not a SMILES")
     with pytest.raises(ValueError):
         full.validate_sequence("ACD*EFG")
+
+
+
+def _write_service_bundle(root):
+    manifest = _write_bundle(root)
+    manifest["created_utc"] = "2026-12-04T18:48:49+00:00"
+    manifest["sample_caps"] = {"train": None, "calib": None, "test": None}
+    (root / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+
+    metrics = {
+        "model_id": full.MODEL_ID,
+        "training": {"best_epoch": 38, "epochs_ran": 40},
+        "sample_counts": {"train": 100, "calib": 20, "test": 30},
+        "test_metrics": {
+            "n_test": 30,
+            "active_count": 12,
+            "inactive_count": 18,
+            "accuracy": 0.9,
+            "balanced_accuracy": 0.9,
+            "precision": 0.9,
+            "recall": 0.9,
+            "f1": 0.9,
+            "roc_auc": 0.95,
+            "average_precision": 0.94,
+            "brier_score": 0.08,
+            "log_loss": 0.2,
+            "confusion_matrix_labels_inactive_active": [[17, 1], [2, 10]],
+        },
+        "conformal": {
+            "marginal": {"empirical_coverage_percent": 90.0, "mean_prediction_set_size": 1.0, "empty_set_count": 0, "two_label_set_count": 0},
+            "mondrian": {"empirical_coverage_percent": 91.0, "active_coverage_percent": 92.0, "inactive_coverage_percent": 90.0, "mean_prediction_set_size": 1.1, "empty_set_count": 0},
+        },
+    }
+    calibration = {
+        "alpha": 0.1,
+        "temperature": 1.2,
+        "marginal": {"quantile": 0.3},
+        "mondrian": {"quantiles": [0.35, 0.25]},
+    }
+    for split in full.SPLITS:
+        (root / f"metrics_{split}.json").write_text(json.dumps(metrics), encoding="utf-8")
+        (root / f"calibration_{split}.json").write_text(json.dumps(calibration), encoding="utf-8")
+    (root / "seed_variance.json").write_text(json.dumps({
+        "note": "Observed spread, not a confidence interval.",
+        "experiment_a_full_dataset": {
+            "n_seeds": 5,
+            "seeds": [1, 2, 3, 4, 5],
+            "summary": {"random": {"roc_auc": {"mean": 0.9848, "std": 0.0001}, "mondrian_coverage_percent": {"mean": 90.05, "std": 0.05}}},
+        },
+        "targetcold_audit": {"reference_test_roc_auc": 0.892},
+        "targetcold_disjoint_val_check": {"best_disjoint_val_auc": 0.803},
+    }), encoding="utf-8")
+    return metrics, calibration
+
+
+def test_full_fusion_status_and_metrics_expose_seed42_records(monkeypatch, tmp_path):
+    from api import services
+
+    _write_service_bundle(tmp_path)
+    monkeypatch.setattr(services, "_full_fusion_artifact_dir", lambda: tmp_path)
+
+    status = services._full_fusion_status()
+    metrics = services._full_fusion_metrics("random")
+
+    assert status["available"] is True
+    assert status["variant"] == "full"
+    assert status["model_id"] == full.MODEL_ID
+    assert status["seed"] == 42
+    assert status["seed_variance"]["n_seeds"] == 5
+    assert status["splits_summary"]["random"]["roc_auc"] == 0.95
+    assert metrics["metrics"]["calibration"]["method"].startswith("Temperature")
+    assert metrics["metrics"]["conformal"]["mondrian"]["quantiles"] == [0.35, 0.25]
+    assert metrics["metrics"]["training"]["train_rows"] == 100
+
+
+def test_full_fusion_score_maps_temperature_and_mondrian_result(monkeypatch):
+    from api import services
+
+    class StubScorer:
+        def score(self, smiles, sequence):
+            return {
+                "split": "random",
+                "model_id": full.MODEL_ID,
+                "model_seed": 42,
+                "smiles": "CCO",
+                "sequence_length": 6,
+                "p_inactive": 0.9,
+                "p_active": 0.1,
+                "predicted_label": "INACTIVE",
+                "temperature": 1.2,
+                "calibration_alpha": 0.1,
+                "raw_logits": [1.0, -1.0],
+                "conformal_set": ["INACTIVE"],
+                "conformal_set_text": "INACTIVE",
+                "conformal_set_size": 1,
+                "marginal_conformal_set": ["INACTIVE"],
+                "marginal_conformal_set_text": "INACTIVE",
+                "marginal_quantile": 0.3,
+                "class_conditional_quantiles": [0.35, 0.25],
+                "device": "cpu",
+            }
+
+    monkeypatch.setattr(services, "_cached_full_fusion_scorer", lambda split: StubScorer())
+    result = services._full_fusion_score("random", "CCO", "ACDEFG", "candidate-1", "test pair")
+
+    assert result["variant"] == "full"
+    assert result["model_id"] == full.MODEL_ID
+    assert result["p_active"] == 0.1
+    assert result["calibration_method"].startswith("Temperature")
+    assert result["platt_slope"] is None
+    assert result["temperature"] == 1.2
+    assert result["conformal_set_text"] == "INACTIVE"
