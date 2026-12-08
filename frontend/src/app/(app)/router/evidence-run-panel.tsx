@@ -125,6 +125,7 @@ function ArticleReviewCard({
   );
   const [note, setNote] = useState(record.reviewer_note ?? "");
   const [saved, setSaved] = useState(false);
+  const [saveError, setSaveError] = useState("");
 
   return (
     <Card className="space-y-3 p-4">
@@ -173,8 +174,14 @@ function ArticleReviewCard({
         <Button
           size="sm"
           onClick={async () => {
-            await onAnnotate(record.record_id, label, note);
-            setSaved(true);
+            setSaved(false);
+            setSaveError("");
+            try {
+              await onAnnotate(record.record_id, label, note);
+              setSaved(true);
+            } catch (error) {
+              setSaveError(error instanceof Error ? error.message : "The annotation could not be saved.");
+            }
           }}
           loading={isAnnotating}
           disabled={isAnnotating}
@@ -183,6 +190,7 @@ function ArticleReviewCard({
         </Button>
       </div>
       {saved ? <p className="text-xs font-medium text-teal">Human annotation saved.</p> : null}
+      {saveError ? <p role="alert" className="text-xs text-red-700">{saveError}</p> : null}
     </Card>
   );
 }
