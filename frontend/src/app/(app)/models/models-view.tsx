@@ -239,7 +239,7 @@ export function ModelsView({
       <section className="space-y-3" aria-label="Available research dataset scale">
         <SectionHeader
           title="Available research data vs. model training sample"
-          description="These are two different quantities: the network is large, while the preserved Week 12 Fusion V1 checkpoints were trained and evaluated on capped samples."
+          description="Network 1 contains the full measured assay cohort. TrustDTI preserves both the row-capped Week 12 pilot and the new full-cohort Fusion V1.1 reproduction."
           icon={<Database />}
         />
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
@@ -250,9 +250,9 @@ export function ModelsView({
           <MetricCard label="Network 2 diseases" value={formatCount(evidence.data_scale?.network2_diseases)} note="Unique disease identifiers" icon={ShieldCheck} tone="teal" />
         </div>
         <Card className="p-4">
-          <p className="text-sm font-semibold text-ink">What the 5k pilot label means</p>
+          <p className="text-sm font-semibold text-ink">Why the two model versions have different training sizes</p>
           <p className="mt-1 text-xs leading-5 text-muted">
-            Network 1 contains 1,905,586 measured compound–protein pairs, but the preserved Fusion V1 checkpoint was not trained on all of them. Each split-specific model used approximately 5,000 training rows, 1,000 calibration rows and 2,000 test rows. The four splits are separate pilot checkpoints, not an ensemble. A full-dataset Fusion V1 model is not available in this workspace.
+            Network 1 contains 1,905,586 measured compound–protein pairs. The preserved Week 12 pilot used approximately 5,000 training, 1,000 calibration and 2,000 test rows per split. Fusion V1.1 is a separate local reproduction trained on each split's complete eligible training partition, with calibration and test partitions kept separate. Ten Network 1 rows were excluded from the full-model cohort because of invalid-valence SMILES. The four split-specific heads are separate models, not an ensemble.
           </p>
         </Card>
       </section>
