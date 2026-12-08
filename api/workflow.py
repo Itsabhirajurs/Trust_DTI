@@ -179,7 +179,7 @@ def _candidate_frame(disease_id: str) -> pd.DataFrame:
         max_compounds=5000,
     )
     merged = merged.merge(
-        names[["pik", "compound_name", "compound_chembl_id", "display_name"]],
+        names[["pik", "compound_name", "compound_chembl_id", "search_terms", "display_name"]],
         on="pik",
         how="left",
         validate="many_to_one",
