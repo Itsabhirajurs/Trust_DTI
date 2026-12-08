@@ -140,3 +140,14 @@ The router's policy matrix and simulator remain deterministic rule references. T
 Network 1 contains 1,905,586 measured compound–protein pairs. That is the available research dataset size, **not** the number of examples used to train the preserved Week 12 Fusion V1 checkpoints. Each saved split checkpoint is a row-capped pilot (approximately 5,000 training rows, 1,000 calibration rows and 2,000 test rows). The four split checkpoints are separate models, not an ensemble. No full-dataset Fusion V1 checkpoint is present in this workspace; the UI must not describe the pilot as full-data training.
 
 Model Evidence metrics are recorded, reproducible benchmark results. They do not change when a user runs an individual live prediction. Live candidate predictions are produced by the Fusion Scoring API.
+
+
+## End-to-end local smoke test
+
+With the FastAPI and Next.js servers running, execute from the TrustDTI code root:
+
+```powershell
+.\scripts\dev\demo_disease_workflow.ps1 -DiseaseId EFO_0022984 -DocumentBudget 5
+```
+
+The script checks API health, loads the first page of disease-linked scoreable pairs, prompts for a candidate, calls the real Week 12 Fusion V1 random-split scorer, triggers the combined Europe PMC retrieval endpoint, and prints the saved Evidence Router URL. It runs actual local inference and makes actual Europe PMC requests; it is not a mock/demo fixture. The selected disease may return zero eligible pairs if none of its associated targets and available compound pairs have both local model inputs.
