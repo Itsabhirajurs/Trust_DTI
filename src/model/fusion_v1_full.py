@@ -104,10 +104,16 @@ def artifact_status(artifact_dir: Path = ARTIFACT_DIR) -> FullArtifactStatus:
         except (TypeError, ValueError):
             missing = tuple(sorted(set(missing) | {"manifest.json (invalid architecture values)"}))
         encoders = manifest.get("encoders") or {}
-        if encoders.get("compound") != CHEMBERTA_NAME or encoders.get("protein") != ESM2_NAME:
-            missing = tuple(sorted(set(missing) | {"manifest.json (unexpected encoder names)"}))
-        if int(encoders.get("compound_dim", -1)) != COMPOUND_DIM or int(encoders.get("protein_dim", -1)) != PROTEIN_DIM:
-            missing = tuple(sorted(set(missing) | {"manifest.json (unexpected encoder dimensions)"}))
+        if not isinstance(encoders, dict):
+            missing = tuple(sorted(set(missing) | {"manifest.json (invalid encoders object)"}))
+        else:
+            if encoders.get("compound") != CHEMBERTA_NAME or encoders.get("protein") != ESM2_NAME:
+                missing = tuple(sorted(set(missing) | {"manifest.json (unexpected encoder names)"}))
+            try:
+                if int(encoders.get("compound_dim", -1)) != COMPOUND_DIM or int(encoders.get("protein_dim", -1)) != PROTEIN_DIM:
+                    missing = tuple(sorted(set(missing) | {"manifest.json (unexpected encoder dimensions)"}))
+            except (TypeError, ValueError):
+                missing = tuple(sorted(set(missing) | {"manifest.json (invalid encoder dimensions)"}))
     return FullArtifactStatus(available=not missing, missing=missing, manifest=manifest)
 
 
