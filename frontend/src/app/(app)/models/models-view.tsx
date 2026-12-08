@@ -4,6 +4,7 @@ import Link from "next/link";
 import {
   AlertTriangle,
   ArrowRight,
+  BrainCircuit,
   CalendarClock,
   CheckCircle2,
   Database,
@@ -11,7 +12,6 @@ import {
   FlaskConical,
   Gauge,
   Layers,
-
   ShieldCheck,
   Snowflake,
   Target,
@@ -847,7 +847,7 @@ function SeedVarianceSummary({ status }: { status: FusionStatusData }) {
           The diagnostic protein-disjoint validation ROC-AUC is {numberValue(disjoint, "best_disjoint_val_auc")?.toFixed(4) ?? "—"}, materially below the in-distribution validation score ({numberValue(audit, "reference_best_val_auc")?.toFixed(4) ?? "—"}). The target-cold test contains only 347 unique unseen proteins.
         </p>
         <p className="mt-1 text-xs leading-5 text-muted">
-          Temporal five-seed mean Mondrian coverage is {numberValue(asRecord(summary.temporal).mondrian_coverage_percent, "mean")?.toFixed(2) ?? "—"}%, well below the nominal 90% target. Treat temporal uncertainty sets as unreliable without recalibration.
+          Temporal five-seed mean Mondrian coverage is {numberValue(asRecord(asRecord(summary.temporal).mondrian_coverage_percent), "mean")?.toFixed(2) ?? "—"}%, well below the nominal 90% target. Treat temporal uncertainty sets as unreliable without recalibration.
         </p>
       </div>
     </Card>
