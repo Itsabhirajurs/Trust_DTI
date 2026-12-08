@@ -7,6 +7,8 @@ import {
   type FusionScoreCandidateRequest,
   type FusionScoreRequest,
   type FusionVariant,
+  type DiseaseEvidenceRun,
+  type DiseaseCandidateList,
 } from "./client";
 
 export const queryKeys = {
@@ -20,6 +22,9 @@ export const queryKeys = {
   ) => ["disease", diseaseId, params] as const,
   candidates: (params: { state?: string[]; tier?: string[] }) =>
     ["candidates", params] as const,
+  diseaseCandidates: (diseaseId: string, params: { limit?: number; offset?: number }) =>
+    ["disease-candidates", diseaseId, params] as const,
+  evidenceRun: (runId: string) => ["evidence-run", runId] as const,
   routerPolicy: ["router", "policy"] as const,
   routerSimulation: (params: {
     conformal_set?: string;
@@ -128,5 +133,50 @@ export function useFusionScoreCandidate() {
   return useMutation({
     mutationFn: (body: FusionScoreCandidateRequest) =>
       api.fusionScoreCandidate(body),
+  });
+}
+
+export function useDiseaseCandidates(diseaseId: string, params: { limit?: number; offset?: number } = {}) {
+  return useQuery({
+    queryKey: queryKeys.diseaseCandidates(diseaseId, params),
+    queryFn: () => api.diseaseCandidates(diseaseId, params),
+    enabled: Boolean(diseaseId),
+  });
+}
+
+export function useDiseaseCandidateScore() {
+  return useMutation({
+    mutationFn: ({ diseaseId, candidateId }: { diseaseId: string; candidateId: string }) =>
+      api.scoreDiseaseCandidate(diseaseId, candidateId),
+  });
+}
+
+export function useRetrieveDiseaseEvidence() {
+  return useMutation({
+    mutationFn: ({ diseaseId, candidateId, budget }: { diseaseId: string; candidateId: string; budget?: number }) =>
+      api.retrieveDiseaseEvidence(diseaseId, candidateId, budget),
+  });
+}
+
+export function useEvidenceRun(runId: string) {
+  return useQuery({
+    queryKey: queryKeys.evidenceRun(runId),
+    queryFn: () => api.evidenceRun(runId),
+    enabled: Boolean(runId),
+    refetchOnWindowFocus: false,
+  });
+}
+
+export function useAnnotateEvidence() {
+  return useMutation({
+    mutationFn: ({ runId, recordId, directionLabel, reviewerNote }: {
+      runId: string;
+      recordId: string;
+      directionLabel: 'SUPPORT' | 'CONTRADICT' | 'UNKNOWN';
+      reviewerNote: string;
+    }) => api.annotateEvidence(runId, recordId, {
+      direction_label: directionLabel,
+      reviewer_note: reviewerNote,
+    }),
   });
 }
