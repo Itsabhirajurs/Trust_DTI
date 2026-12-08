@@ -1,10 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { ApiErrorState, ApiLoadingState } from "@/components/api-states";
 import {
+  useAnnotateEvidence,
   useCandidates,
+  useEvidenceRun,
   useRouterPolicy,
   useRouterSimulation,
 } from "@/lib/api/queries";
@@ -19,6 +21,30 @@ export function RouterContent() {
   const [conformalSet, setConformalSet] = useState(DEFAULT_SET);
   const [anchorTier, setAnchorTier] = useState(DEFAULT_TIER);
   const [budget, setBudget] = useState(DEFAULT_BUDGET);
+  const [runId, setRunId] = useState("");
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    setRunId(params.get("run_id") ?? "");
+  }, []);
+
+  const runQuery = useEvidenceRun(runId);
+  const annotationMutation = useAnnotateEvidence();
+
+  async function handleAnnotate(
+    recordId: string,
+    directionLabel: "SUPPORT" | "CONTRADICT" | "UNKNOWN",
+    reviewerNote: string,
+  ) {
+    if (!runId) return;
+    await annotationMutation.mutateAsync({
+      runId,
+      recordId,
+      directionLabel,
+      reviewerNote,
+    });
+    await runQuery.refetch();
+  }
 
   const policyQuery = useRouterPolicy();
   const simulationQuery = useRouterSimulation({
@@ -81,6 +107,12 @@ export function RouterContent() {
       candidatesError={candidatesQuery.error}
       onRetryCandidates={() => candidatesQuery.refetch()}
       isFetching={policyQuery.isFetching}
+      evidenceRun={runQuery.data?.data}
+      evidenceRunPending={Boolean(runId) && runQuery.isPending}
+      evidenceRunError={runQuery.error}
+      onRetryEvidenceRun={() => runQuery.refetch()}
+      onAnnotateEvidence={handleAnnotate}
+      isAnnotating={annotationMutation.isPending}
     />
   );
 }
