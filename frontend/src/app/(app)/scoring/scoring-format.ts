@@ -13,7 +13,7 @@ export type ScoringMode = "candidate" | "custom";
 export const DEFAULT_SCORING_VARIANT: FusionVariant = "reproduction";
 
 export const scoringVariants = [
-  { key: "reproduction", label: "Week 12 Fusion V1 (5k pilot)" },
+  { key: "reproduction", label: "Week 12 Fusion V1 · row-capped pilot" },
 ] as const;
 
 export function isFusionVariant(value: string): value is FusionVariant {
