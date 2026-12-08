@@ -44,7 +44,7 @@ def test_disease_candidate_score_endpoint(monkeypatch):
         "score_disease_candidate",
         lambda disease_id, candidate_id, split, variant="full": {
             "candidate_id": candidate_id,
-            "model_id": "trustdti-v1-chemberta-esm2-week12",
+            "model_id": "fusion-v1-full-20261204T184537Z",
             "split": split,
             "variant": variant,
             "p_active": 0.71,
@@ -58,7 +58,7 @@ def test_disease_candidate_score_endpoint(monkeypatch):
 
     assert response.status_code == 200
     data = response.json()["data"]
-    assert data["model_id"] == "trustdti-v1-chemberta-esm2-week12"
+    assert data["model_id"] == "fusion-v1-full-20261204T184537Z"
     assert data["split"] == "random"
     assert data["p_active"] == 0.71
 
@@ -73,12 +73,13 @@ def test_live_europe_pmc_endpoint_returns_saved_run_and_override(monkeypatch):
     monkeypatch.setattr(
         workflow,
         "run_disease_candidate_retrieval",
-        lambda disease_id, candidate_id, budget, override_stop=False: (
+        lambda disease_id, candidate_id, budget, override_stop=False, variant="full": (
             captured.update({
                 "disease_id": disease_id,
                 "candidate_id": candidate_id,
                 "budget": budget,
                 "override_stop": override_stop,
+                "variant": variant,
             }) or run
         ),
     )
