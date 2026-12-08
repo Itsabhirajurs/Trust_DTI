@@ -349,7 +349,9 @@ def _score_candidate(row: pd.Series, split: str = "random") -> dict[str, Any]:
                 },
             },
         )
-    label = f"{row.get('drug_name') or pik} / {row.get('approved_gene_symbol') or accession}"
+    display_drug = _safe_text(row.get("drug_name"), _safe_text(row.get("chembl_id"), pik))
+    display_target = _safe_text(row.get("approved_gene_symbol"), accession)
+    label = f"{display_drug} / {display_target}"
     return services.fusion_score(
         split="random",
         smiles=smiles,
