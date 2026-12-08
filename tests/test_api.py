@@ -8,6 +8,21 @@ pytest.importorskip("httpx")
 from fastapi.testclient import TestClient
 
 from api.main import app
+from src import data_access
+
+# These API tests deliberately exercise the real local Parquet and model
+# artifacts. GitHub Actions does not receive those git-ignored files, so keep
+# the data-backed suite for the research workstation and use mocked workflow
+# unit tests in CI.
+pytestmark = pytest.mark.skipif(
+    not (
+        data_access.NETWORK1.is_file()
+        and data_access.NETWORK2.is_file()
+        and data_access.CANDIDATES.is_file()
+        and data_access.WEEK12_EVIDENCE.is_file()
+    ),
+    reason="requires local TrustDTI Parquet, candidate and Week 12 artifacts",
+)
 
 client = TestClient(app)
 
