@@ -1111,6 +1111,7 @@ def _full_fusion_score(
             f"Full-scale seed-42 Fusion V1.1 model ({MODEL_ID}), not the Week 12 pilot.",
             "Temperature scaling and Mondrian class-conditional conformal calibration are used; Platt parameters are not applicable.",
             "The model is a research prioritisation signal, not evidence of binding, efficacy, safety, or causality.",
+            "The argmax label and the Mondrian set answer different questions: an argmax ACTIVE result can still have an EMPTY Mondrian set. The router follows the conformal set and abstains when it is EMPTY.",
         ],
     }
 
