@@ -54,6 +54,8 @@ outputs/fusion_v1_reproduction/
 
 # Local full-dataset Fusion V1 artifacts and embedding cache
 models/fusion_v1_full/
+models/fusion_v1_full_backup_*/
+.models/fusion_v1_full_staging_*/
 outputs/fusion_v1_full/
 models/fusion_v1_full_seeds/
 outputs/fusion_v1_full_seeds/
