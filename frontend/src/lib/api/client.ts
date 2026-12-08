@@ -217,6 +217,7 @@ export type DiseaseCandidate = {
   disease_name: string;
   pik: string;
   drug_name: string;
+  search_terms: string[];
   chembl_id: string;
   uniprot_accession: string;
   gene_symbol: string;
