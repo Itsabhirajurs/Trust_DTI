@@ -224,7 +224,7 @@ export function DiseaseCandidatesContent({ diseaseId, diseaseName }: Props) {
           </section>
 
           <section className="min-w-0 space-y-3 xl:col-span-5">
-            <SectionHeader title="Selected pair" description="Curated anchor context plus an on-demand prediction from the actual saved Fusion V1 checkpoint." />
+            <SectionHeader title="Selected pair" description="Curated anchor context plus an on-demand prediction from the full-scale Fusion V1.1 checkpoint." />
             {selected ? (
               <Card className="space-y-4 p-5">
                 <div>
@@ -255,7 +255,7 @@ export function DiseaseCandidatesContent({ diseaseId, diseaseName }: Props) {
 
                 <div className="space-y-2">
                   <Button className="w-full" onClick={scoreSelected} loading={scoreMutation.isPending} disabled={scoreMutation.isPending}>
-                    <BrainCircuit className="size-4" /> Score with actual Fusion V1
+                    <BrainCircuit className="size-4" /> Score with full-scale Fusion V1.1
                   </Button>
                   {scoreMutation.error ? <p role="alert" className="text-xs text-red-700">{scoreMutation.error instanceof Error ? scoreMutation.error.message : "Fusion V1 scoring failed."}</p> : null}
                 </div>
@@ -300,7 +300,7 @@ export function DiseaseCandidatesContent({ diseaseId, diseaseName }: Props) {
                   </div>
                 ) : (
                   <p className="text-xs leading-5 text-muted">
-                    No Fusion V1 result yet. Select “Score with actual Fusion V1” to run ChemBERTa + ESM-2 encoders and the saved random-split Fusion checkpoint.
+                    No Fusion V1 result yet. Select “Score with full-scale Fusion V1.1” to run ChemBERTa + ESM-2 encoders and the saved random-split Fusion checkpoint.
                   </p>
                 )}
               </Card>
@@ -317,7 +317,7 @@ export function DiseaseCandidatesContent({ diseaseId, diseaseName }: Props) {
           <li>The selected disease provides its complete direct Open Targets protein associations.</li>
           <li>Those UniProt accessions are joined to compound–protein pairs in the random-split baseline prediction artifact.</li>
           <li>Pairs without a local standardised SMILES or human sequence are excluded, so every displayed pair is scoreable.</li>
-          <li>The baseline model is only the candidate-pool source. The displayed live probability is produced by the saved Week 12 Fusion V1 checkpoint.</li>
+          <li>The baseline model is only the candidate-pool source. The displayed live probability is produced by the saved full-scale Fusion V1.1 checkpoint.</li>
           <li>Evidence retrieval runs the Fusion scorer again, applies the deterministic policy, searches Europe PMC, and saves papers as UNANNOTATED for human review.</li>
         </ol>
         {data.notes.map((note) => <p key={note} className="mt-2 text-xs text-muted">{note}</p>)}
