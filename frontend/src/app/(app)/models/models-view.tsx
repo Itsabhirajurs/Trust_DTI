@@ -252,7 +252,7 @@ export function ModelsView({
         <Card className="p-4">
           <p className="text-sm font-semibold text-ink">Why the two model versions have different training sizes</p>
           <p className="mt-1 text-xs leading-5 text-muted">
-            Network 1 contains 1,905,586 measured compound–protein pairs. The preserved Week 12 pilot used approximately 5,000 training, 1,000 calibration and 2,000 test rows per split. Fusion V1.1 is a separate local reproduction trained on each split's complete eligible training partition, with calibration and test partitions kept separate. Ten Network 1 rows were excluded from the full-model cohort because of invalid-valence SMILES. The four split-specific heads are separate models, not an ensemble.
+            Network 1 contains 1,905,586 measured compound–protein pairs. The preserved Week 12 pilot used approximately 5,000 training, 1,000 calibration and 2,000 test rows per split. Fusion V1.1 is a separate local reproduction trained on each split&apos;s complete eligible training partition, with calibration and test partitions kept separate. Ten Network 1 rows were excluded from the full-model cohort because of invalid-valence SMILES. The four split-specific heads are separate models, not an ensemble.
           </p>
         </Card>
       </section>
@@ -809,7 +809,7 @@ function SeedVarianceSummary({ status }: { status: FusionStatusData }) {
         <Badge tone="blue">{nSeeds ?? "?"} additional seeds</Badge>
       </div>
       <p className="text-xs leading-5 text-muted">
-        Mean and sample SD across seeds 1–5. These runs exclude the primary seed-42 checkpoint shown above; the five-seed mean is a stability analysis, not the deployed model's metric.
+        Mean and sample SD across seeds 1–5. These runs exclude the primary seed-42 checkpoint shown above; the five-seed mean is a stability analysis, not the deployed model&apos;s metric.
       </p>
       <div className="overflow-x-auto">
         <Table>
