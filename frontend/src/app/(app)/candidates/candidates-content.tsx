@@ -43,6 +43,7 @@ export function CandidatesContent() {
   if (diseaseContext) {
     return (
       <DiseaseCandidatesContent
+        key={diseaseContext.id}
         diseaseId={diseaseContext.id}
         diseaseName={diseaseContext.name}
       />
