@@ -295,17 +295,22 @@ class FusionScoreData(BaseModel):
     model_seed: int | None = None
     smiles: str
     sequence_length: int
-    p_active_raw: float
+    p_active_raw: float | None = None
     p_active: float
     p_inactive: float
     predicted_label: str
     conformal_set: list[str]
     conformal_set_text: str
     conformal_set_size: int
+    marginal_conformal_set: list[str] | None = None
+    marginal_conformal_set_text: str | None = None
     calibration_alpha: float
-    calibration_quantile: float
-    platt_slope: float
-    platt_intercept: float
+    calibration_quantile: float | None = None
+    calibration_method: str = "Platt scaling"
+    temperature: float | None = None
+    platt_slope: float | None = None
+    platt_intercept: float | None = None
+    raw_logits: list[float] | None = None
     raw_logit: float | None = None
     feature_count: int
     compound_embedding_dimension: int
