@@ -297,7 +297,7 @@ export function ModelsView({
 
         <div className="min-w-0 space-y-4 xl:col-span-4">
           <ModelIdentityCard
-            title="Full-dataset model (unavailable)"
+            title="Fusion V1.1 full-scale model"
             status={fullFusionStatus}
             pending={fullFusionStatusPending}
             error={fullFusionStatusError}
@@ -642,7 +642,7 @@ function FullDatasetSplitTable({ status }: { status: FusionStatusData }) {
       </div>
       <Table>
         <TableCaption className="px-4 pb-4 text-left">
-          Model ID: {status.model_id ?? "not reported"}. Coverage is empirical on the evaluated pilot test sample and is not a future-data guarantee.
+          Model ID: {status.model_id ?? "not reported"}. Coverage is empirical on the held-out test partition and is not a future-data guarantee. {status.variant === "full" ? "Temporal coverage is materially below the nominal 90% target." : ""}
         </TableCaption>
         <TableHeader>
           <TableRow>
