@@ -698,7 +698,13 @@ function FullDatasetSplitTable({ status }: { status: FusionStatusData }) {
   );
 }
 
-function SplitCards({ summary }: { summary: Record<string, unknown> }) {
+function SplitCards({
+  summary,
+  badgeLabel = "5k pilot",
+}: {
+  summary: Record<string, unknown>;
+  badgeLabel?: string;
+}) {
   return (
     <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
       {splitDefinitions.map((definition) => {
@@ -721,7 +727,7 @@ function SplitCards({ summary }: { summary: Record<string, unknown> }) {
                 <Icon className="size-4" aria-hidden />
               </span>
               <Badge tone="purple" size="sm">
-                5k pilot
+                {badgeLabel}
               </Badge>
             </div>
             <h3 className="mt-3 text-base font-semibold">{definition.label}</h3>
@@ -755,7 +761,9 @@ function SplitCards({ summary }: { summary: Record<string, unknown> }) {
                 </dd>
               </div>
               <div className="flex items-center justify-between gap-2">
-                <dt className="text-muted">Empirical marginal coverage</dt>
+                <dt className="text-muted">
+                  {badgeLabel.startsWith("Full-scale") ? "Mondrian coverage" : "Empirical marginal coverage"}
+                </dt>
                 <dd className="font-semibold tabular-nums text-ink">
                   {formatPercent(coverage)}
                 </dd>
@@ -770,6 +778,75 @@ function SplitCards({ summary }: { summary: Record<string, unknown> }) {
         );
       })}
     </div>
+  );
+}
+
+function SeedVarianceSummary({ status }: { status: FusionStatusData }) {
+  const seedVariance = asRecord(status.seed_variance);
+  const summary = asRecord(seedVariance.summary);
+  const audit = asRecord(seedVariance.targetcold_audit);
+  const disjoint = asRecord(seedVariance.targetcold_disjoint_val_check);
+  const splitOrder = ["random", "drugcold", "targetcold", "temporal"];
+  const nSeeds = numberValue(seedVariance, "n_seeds");
+
+  if (!Object.keys(summary).length) {
+    return (
+      <Card className="p-4">
+        <p className="text-sm font-semibold text-ink">Multi-seed variance</p>
+        <p className="mt-1 text-xs text-muted">Seed-variance report was not imported with the checkpoint bundle.</p>
+      </Card>
+    );
+  }
+
+  return (
+    <Card className="space-y-3 p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-sm font-semibold text-ink">Full-model seed variance</p>
+        <Badge tone="blue">{nSeeds ?? "?"} additional seeds</Badge>
+      </div>
+      <p className="text-xs leading-5 text-muted">
+        Mean and sample SD across seeds 1–5. These runs exclude the primary seed-42 checkpoint shown above; the five-seed mean is a stability analysis, not the deployed model's metric.
+      </p>
+      <div className="overflow-x-auto">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Split</TableHead>
+              <TableHead className="text-right">ROC-AUC mean ± SD</TableHead>
+              <TableHead className="text-right">Coverage mean ± SD</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {splitOrder.map((split) => {
+              const row = asRecord(summary[split]);
+              const roc = asRecord(row.roc_auc);
+              const coverage = asRecord(row.mondrian_coverage_percent);
+              return (
+                <TableRow key={split}>
+                  <TableCell className="font-medium text-ink">{splitLabel(split)}</TableCell>
+                  <TableCell className="text-right tabular-nums">
+                    {numberValue(roc, "mean")?.toFixed(4) ?? "—"} ± {numberValue(roc, "std")?.toFixed(4) ?? "—"}
+                  </TableCell>
+                  <TableCell className="text-right tabular-nums">
+                    {numberValue(coverage, "mean")?.toFixed(2) ?? "—"}% ± {numberValue(coverage, "std")?.toFixed(2) ?? "—"}%
+                  </TableCell>
+                </TableRow>
+              );
+            })}
+          </TableBody>
+        </Table>
+      </div>
+      <div className="rounded-md border border-amber/40 bg-amber-soft/30 p-3">
+        <p className="text-xs font-semibold text-ink">Generalisation diagnostics</p>
+        <p className="mt-1 text-xs leading-5 text-muted">
+          Target-cold reference ROC-AUC: {numberValue(audit, "reference_test_roc_auc")?.toFixed(4) ?? "—"}; five-seed mean: {numberValue(audit, "five_seed_test_roc_auc_mean")?.toFixed(4) ?? "—"} (SD {numberValue(audit, "five_seed_test_roc_auc_std")?.toFixed(4) ?? "—"}).
+          The diagnostic protein-disjoint validation ROC-AUC is {numberValue(disjoint, "best_disjoint_val_auc")?.toFixed(4) ?? "—"}, materially below the in-distribution validation score ({numberValue(audit, "reference_best_val_auc")?.toFixed(4) ?? "—"}). The target-cold test contains only 347 unique unseen proteins.
+        </p>
+        <p className="mt-1 text-xs leading-5 text-muted">
+          Temporal five-seed mean Mondrian coverage is {numberValue(asRecord(summary.temporal).mondrian_coverage_percent, "mean")?.toFixed(2) ?? "—"}%, well below the nominal 90% target. Treat temporal uncertainty sets as unreliable without recalibration.
+        </p>
+      </div>
+    </Card>
   );
 }
 
