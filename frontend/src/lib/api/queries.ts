@@ -175,7 +175,8 @@ export function useAnnotateEvidence() {
       recordId: string;
       directionLabel: 'SUPPORT' | 'CONTRADICT' | 'UNKNOWN';
       reviewerNote: string;
-    }) => api.annotateEvidence(runId, recordId, {
+    }) => api.annotateEvidence(runId, {
+      record_id: recordId,
       direction_label: directionLabel,
       reviewer_note: reviewerNote,
     }),
