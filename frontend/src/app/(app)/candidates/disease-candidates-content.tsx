@@ -219,9 +219,6 @@ export function DiseaseCandidatesContent({ diseaseId, diseaseName }: Props) {
                   Load next 100 candidates
                 </Button>
               ) : null}
-              {candidatesQuery.isError ? (
-                <ApiErrorState error={candidatesQuery.error} onRetry={() => candidatesQuery.refetch()} />
-              ) : null}
             </Card>
           </section>
 
