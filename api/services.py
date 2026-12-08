@@ -809,9 +809,311 @@ def _week12_split_summary(split: str, summary: dict, calibration: dict) -> dict:
     }
 
 
+def _full_fusion_artifact_dir():
+    return data_access.config.ARTIFACT_ROOT / "models" / "fusion_v1_full"
+
+
+@lru_cache(maxsize=1)
+def _full_fusion_encoder():
+    from src.model.fusion_v1_full import FusionV1FullEncoder
+
+    requested = os.getenv("TRUSTDTI_FUSION_DEVICE", "auto").strip().lower()
+    device = None if requested in {"", "auto"} else requested
+    return FusionV1FullEncoder(device=device)
+
+
+@lru_cache(maxsize=4)
+def _cached_full_fusion_scorer(split: str):
+    from src.model.fusion_v1_full import FusionV1FullScorer
+
+    requested = os.getenv("TRUSTDTI_FUSION_DEVICE", "auto").strip().lower()
+    device = None if requested in {"", "auto"} else requested
+    return FusionV1FullScorer(
+        split=split,
+        artifact_dir=_full_fusion_artifact_dir(),
+        device=device,
+        encoder=_full_fusion_encoder(),
+    )
+
+
+def _full_fusion_status() -> dict:
+    from src.model.fusion_v1_full import SPLITS, artifact_status
+
+    artifact_dir = _full_fusion_artifact_dir()
+    status = artifact_status(artifact_dir)
+    manifest = status.manifest or {}
+    split_summary: dict[str, dict] = {}
+    if status.available:
+        for split in SPLITS:
+            paths = {
+                "metrics": artifact_dir / f"metrics_{split}.json",
+                "calibration": artifact_dir / f"calibration_{split}.json",
+            }
+            try:
+                metrics = _safe_json(json.loads(paths["metrics"].read_text(encoding="utf-8")))
+                calibration = json.loads(paths["calibration"].read_text(encoding="utf-8"))
+            except (OSError, ValueError, json.JSONDecodeError):
+                status = type(status)(
+                    available=False,
+                    missing=tuple(sorted(set(status.missing) | {f"{split} metrics/calibration JSON invalid"})),
+                    manifest=status.manifest,
+                )
+                split_summary = {}
+                break
+            test = metrics.get("test_metrics") or {}
+            counts = metrics.get("sample_counts") or {}
+            conformal = metrics.get("conformal") or {}
+            marginal = conformal.get("marginal") or {}
+            mondrian = conformal.get("mondrian") or {}
+            training = metrics.get("training") or {}
+            split_summary[split] = {
+                "sample_counts": counts,
+                "accuracy": _float(test.get("accuracy")),
+                "balanced_accuracy": _float(test.get("balanced_accuracy")),
+                "roc_auc": _float(test.get("roc_auc")),
+                "average_precision": _float(test.get("average_precision")),
+                "brier_score": _float(test.get("brier_score")),
+                "log_loss": _float(test.get("log_loss")),
+                "temperature": _float(calibration.get("temperature")),
+                "marginal_coverage_percent": _float(marginal.get("empirical_coverage_percent")),
+                "empirical_coverage_percent": _float(mondrian.get("empirical_coverage_percent")),
+                "active_coverage_percent": _float(mondrian.get("active_coverage_percent")),
+                "inactive_coverage_percent": _float(mondrian.get("inactive_coverage_percent")),
+                "mean_prediction_set_size": _float(mondrian.get("mean_prediction_set_size")),
+                "empty_set_count": _int(mondrian.get("empty_set_count")),
+                "selected_epochs": _int(training.get("best_epoch")),
+            }
+
+    seed_variance = None
+    seed_variance_path = artifact_dir / "seed_variance.json"
+    if seed_variance_path.is_file():
+        try:
+            seed_data = json.loads(seed_variance_path.read_text(encoding="utf-8"))
+            experiment = seed_data.get("experiment_a_full_dataset") or {}
+            summary = experiment.get("summary") or {}
+            seed_variance = {
+                "n_seeds": _int(experiment.get("n_seeds")),
+                "seeds": experiment.get("seeds") or [],
+                "note": _text(seed_data.get("note")),
+                "summary": summary,
+                "targetcold_audit": seed_data.get("targetcold_audit") or {},
+                "targetcold_disjoint_val_check": seed_data.get("targetcold_disjoint_val_check") or {},
+            }
+        except (OSError, ValueError, json.JSONDecodeError):
+            seed_variance = {"warning": "Seed-variance report JSON is invalid."}
+
+    notes = [
+        "Full-cohort seed-42 Fusion V1.1 checkpoint; separate from the preserved Week 12 row-capped pilot.",
+        "Four split-specific heads, scalers and calibration artifacts are independent models, not an ensemble.",
+        "Metrics are local held-out results and are not external validation.",
+        "Temporal Mondrian coverage is materially below the nominal 90% target; temporal conformal sets should not be presented as reliable 90% sets without recalibration.",
+        "The target-cold test contains 347 unique unseen proteins. The accompanying diagnostic protein-disjoint validation is much lower than the in-distribution validation score; target-cold generalisation needs cautious interpretation.",
+    ]
+    return {
+        "available": bool(status.available),
+        "variant": "full",
+        "missing": list(status.missing),
+        "model_id": manifest.get("model_id") if status.available else None,
+        "artifact_version": manifest.get("artifact_version") if status.available else None,
+        "created_utc": manifest.get("created_utc") if status.available else None,
+        "description": (
+            "Full eligible Network 1 cohort: separate frozen ChemBERTa + ESM-2 "
+            "encoders and a 704→256→2 Fusion MLP, with per-split StandardScaler, "
+            "temperature scaling and Mondrian conformal calibration."
+            if status.available else
+            "The full-scale Fusion V1.1 artifact package has not yet been imported into the local artifact workspace."
+        ),
+        "not_the_original_week12_checkpoint": True,
+        "alpha": _float(manifest.get("alpha")),
+        "seed": _int(manifest.get("seed")),
+        "sample_caps": manifest.get("sample_caps") or {},
+        "encoders": {
+            "compound": (manifest.get("encoders") or {}).get("compound"),
+            "protein": (manifest.get("encoders") or {}).get("protein"),
+            "compound_dim": (manifest.get("encoders") or {}).get("compound_dim"),
+            "protein_dim": (manifest.get("encoders") or {}).get("protein_dim"),
+        },
+        "architecture": {
+            "input_dim": manifest.get("input_dim"),
+            "hidden_dim": manifest.get("hidden_dim"),
+            "dropout": manifest.get("dropout"),
+        },
+        "splits": list(SPLITS),
+        "splits_summary": split_summary,
+        "seed_variance": seed_variance,
+        "notes": notes,
+    }
+
+
+def _full_fusion_metrics(split: str) -> dict:
+    from src.model.fusion_v1_full import SPLITS
+
+    split_norm = str(split).strip().lower()
+    if split_norm not in SPLITS:
+        raise HTTPException(
+            status_code=422,
+            detail={"code": "validation_error", "message": f"Unsupported split: {split}"},
+        )
+    artifact_dir = _full_fusion_artifact_dir()
+    paths = {
+        "metrics": artifact_dir / f"metrics_{split_norm}.json",
+        "calibration": artifact_dir / f"calibration_{split_norm}.json",
+    }
+    try:
+        metrics = json.loads(paths["metrics"].read_text(encoding="utf-8"))
+        calibration = json.loads(paths["calibration"].read_text(encoding="utf-8"))
+    except (OSError, ValueError, json.JSONDecodeError) as exc:
+        raise HTTPException(
+            status_code=503,
+            detail={
+                "code": "artifact_missing",
+                "message": f"Full-scale Fusion V1.1 metrics for {split_norm} are unavailable.",
+                "details": {"split": split_norm, "error": str(exc)},
+            },
+        ) from exc
+
+    test = metrics.get("test_metrics") or {}
+    conformal = metrics.get("conformal") or {}
+    marginal = conformal.get("marginal") or {}
+    mondrian = conformal.get("mondrian") or {}
+    training = metrics.get("training") or {}
+    counts = metrics.get("sample_counts") or {}
+    return {
+        "split": split_norm,
+        "metrics": {
+            "model_id": metrics.get("model_id", "fusion-v1-full-20261204T184537Z"),
+            "model_family": "ChemBERTa + ESM-2 + two-class Fusion MLP",
+            "test_metrics": {
+                "n_test": _int(test.get("n_test")),
+                "active_count": _int(test.get("active_count")),
+                "inactive_count": _int(test.get("inactive_count")),
+                "accuracy": _float(test.get("accuracy")),
+                "balanced_accuracy": _float(test.get("balanced_accuracy")),
+                "precision": _float(test.get("precision")),
+                "recall": _float(test.get("recall")),
+                "f1": _float(test.get("f1")),
+                "roc_auc": _float(test.get("roc_auc")),
+                "average_precision": _float(test.get("average_precision")),
+                "brier_score": _float(test.get("brier_score")),
+                "log_loss": _float(test.get("log_loss")),
+                "confusion_matrix_labels_inactive_active": test.get("confusion_matrix_labels_inactive_active"),
+            },
+            "conformal": {
+                "marginal": {
+                    "empirical_coverage_percent": _float(marginal.get("empirical_coverage_percent")),
+                    "mean_prediction_set_size": _float(marginal.get("mean_prediction_set_size")),
+                    "empty_set_count": _int(marginal.get("empty_set_count")),
+                    "two_class_set_count": _int(marginal.get("two_label_set_count")),
+                },
+                "classwise_empirical": {
+                    "active_coverage_percent": _float(mondrian.get("active_coverage_percent")),
+                    "inactive_coverage_percent": _float(mondrian.get("inactive_coverage_percent")),
+                    "empirical_coverage_percent": _float(mondrian.get("empirical_coverage_percent")),
+                },
+                "mondrian": {
+                    "mean_prediction_set_size": _float(mondrian.get("mean_prediction_set_size")),
+                    "empty_set_count": _int(mondrian.get("empty_set_count")),
+                    "quantiles": calibration.get("mondrian", {}).get("quantiles"),
+                },
+            },
+            "training": {
+                "train_rows": _int(counts.get("train")),
+                "calibration_rows": _int(counts.get("calib")),
+                "test_rows": _int(counts.get("test")),
+                "selected_epochs": _int(training.get("best_epoch")),
+                "epochs_ran": _int(training.get("epochs_ran")),
+            },
+            "calibration": {
+                "method": "Temperature scaling + Mondrian conformal prediction",
+                "alpha": _float(calibration.get("alpha")),
+                "temperature": _float(calibration.get("temperature")),
+                "marginal_quantile": _float((calibration.get("marginal") or {}).get("quantile")),
+                "class_conditional_quantiles": (calibration.get("mondrian") or {}).get("quantiles"),
+            },
+            "provenance_notes": [
+                "Full-scale seed-42 model trained on the complete eligible train partition for this split; calibration and test partitions were kept separate.",
+                "This is a local reproduction, not the original Week 12 checkpoint and not external validation.",
+                "The model uses temperature scaling and Mondrian (class-conditional) conformal prediction, not Platt scaling.",
+                "Temporal conformal coverage is materially below nominal 90%; do not interpret temporal sets as reliable 90% sets.",
+            ],
+        },
+    }
+
+
+def _full_fusion_score(
+    split: str,
+    smiles: str,
+    sequence: str,
+    candidate_id: str | None = None,
+    pair_label: str | None = None,
+) -> dict:
+    from src.model.fusion_v1_full import COMPOUND_DIM, MODEL_ID, PROTEIN_DIM
+
+    split_norm = str(split).strip().lower()
+    if split_norm not in SPLITS:
+        raise HTTPException(status_code=422, detail={"code": "validation_error", "message": f"Unsupported split: {split}"})
+    try:
+        result = _cached_full_fusion_scorer(split_norm).score(smiles, sequence)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail={"code": "validation_error", "message": str(exc)}) from exc
+    except (FileNotFoundError, ImportError, RuntimeError) as exc:
+        raise HTTPException(
+            status_code=503,
+            detail={"code": "full_fusion_dependency_or_artifact_missing", "message": str(exc)},
+        ) from exc
+    except Exception as exc:
+        raise HTTPException(
+            status_code=500,
+            detail={"code": "full_fusion_scoring_failed", "message": "Full-scale Fusion V1.1 scoring failed.", "details": {"error": str(exc)}},
+        ) from exc
+
+    return {
+        "split": split_norm,
+        "variant": "full",
+        "model_id": result["model_id"],
+        "model_family": "ChemBERTa + ESM-2 + two-class Fusion MLP",
+        "model_seed": result.get("model_seed"),
+        "smiles": result["smiles"],
+        "sequence_length": result["sequence_length"],
+        "p_active_raw": None,
+        "p_active": result["p_active"],
+        "p_inactive": result["p_inactive"],
+        "predicted_label": result["predicted_label"],
+        "conformal_set": result["conformal_set"],
+        "conformal_set_text": result["conformal_set_text"],
+        "conformal_set_size": len(result["conformal_set"]),
+        "marginal_conformal_set": result["marginal_conformal_set"],
+        "marginal_conformal_set_text": result["marginal_conformal_set_text"],
+        "calibration_alpha": result["calibration_alpha"],
+        "calibration_quantile": None,
+        "platt_slope": None,
+        "platt_intercept": None,
+        "temperature": result["temperature"],
+        "calibration_method": "Temperature scaling + Mondrian conformal prediction",
+        "raw_logit": None,
+        "raw_logits": result["raw_logits"],
+        "feature_count": COMPOUND_DIM + PROTEIN_DIM,
+        "compound_embedding_dimension": COMPOUND_DIM,
+        "protein_embedding_dimension": PROTEIN_DIM,
+        "compound_encoder": "DeepChem/ChemBERTa-77M-MLM",
+        "protein_encoder": "facebook/esm2_t6_8M_UR50D",
+        "accession": None,
+        "device": result["device"],
+        "candidate_id": candidate_id,
+        "pair_label": pair_label,
+        "notes": [
+            f"Full-scale seed-42 Fusion V1.1 model ({MODEL_ID}), not the Week 12 pilot.",
+            "Temperature scaling and Mondrian class-conditional conformal calibration are used; Platt parameters are not applicable.",
+            "The model is a research prioritisation signal, not evidence of binding, efficacy, safety, or causality.",
+        ],
+    }
+
+
 def fusion_status(variant: str = "reproduction") -> dict:
     variant_norm = _fusion_variant(variant)
     if variant_norm == "full":
+        return _full_fusion_status()
+    if variant_norm == "full_unavailable_legacy":
         return {
             "available": False,
             "variant": "full",
@@ -874,6 +1176,8 @@ def fusion_status(variant: str = "reproduction") -> dict:
 
 def fusion_metrics(split: str, variant: str = "reproduction") -> dict:
     variant_norm = _fusion_variant(variant)
+    if variant_norm == "full":
+        return _full_fusion_metrics(split)
     split_norm = str(split).strip().lower()
     if split_norm not in SPLITS:
         raise HTTPException(status_code=422, detail={"code": "validation_error", "message": f"Unsupported split: {split}"})
@@ -961,7 +1265,7 @@ def fusion_score(
     if split_norm not in SPLITS:
         raise HTTPException(status_code=422, detail={"code": "validation_error", "message": f"Unsupported split: {split}"})
     if variant_norm == "full":
-        raise HTTPException(status_code=503, detail={"code": "artifact_missing", "message": "Full-dataset Fusion V1 scoring is unavailable; choose the preserved Week 12 model."})
+        return _full_fusion_score(split_norm, smiles, sequence, candidate_id, pair_label)
     try:
         predictor = _cached_scorer(split_norm)
         result = predictor.predict(smiles=smiles, protein_sequence=sequence, split=split_norm)
