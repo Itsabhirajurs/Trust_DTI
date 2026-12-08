@@ -246,6 +246,7 @@ class ModelEvidenceData(BaseModel):
     reporting_date: str | None = None
     splits: list[SplitMetric]
     fusion: dict[str, Any]
+    data_scale: dict[str, int | None] = Field(default_factory=dict)
     retrieval: RetrievalPilotSummary | None = None
     baseline_splits: list[str]
     notes: list[str] = Field(default_factory=list)
