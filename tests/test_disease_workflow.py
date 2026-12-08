@@ -203,3 +203,82 @@ def test_empty_conformal_set_intent_weights_do_not_become_challenge():
     assert allocation["MECHANISTIC"] == 0
     assert allocation["GENERAL"] > 0
     assert sum(allocation.values()) == 5
+
+
+def test_safe_text_normalizes_stringified_missing_values():
+    assert workflow._safe_text("nan", "unknown") == "unknown"
+    assert workflow._safe_text(" NaN ", "unknown") == "unknown"
+    assert workflow._safe_text("CHEMBL123", "unknown") == "CHEMBL123"
+
+
+def test_confident_inactive_stop_can_be_explicitly_overridden_for_counter_search(
+    monkeypatch, tmp_path
+):
+    monkeypatch.setattr(workflow, "_candidate_frame", lambda disease_id: _candidate_frame())
+    monkeypatch.setattr(workflow, "RUNS_DIR", tmp_path)
+    monkeypatch.setattr(
+        workflow,
+        "_score_candidate",
+        lambda row, split="random": {
+            "split": split,
+            "model_id": "week12-fusion",
+            "p_active": 0.0661,
+            "conformal_set_text": "INACTIVE",
+            "predicted_label": "INACTIVE",
+        },
+    )
+    monkeypatch.setattr(
+        workflow.services,
+        "_route_payload",
+        lambda conformal_set, anchor_tier: {
+            "conformal_set": conformal_set,
+            "state": "INACTIVE_ONLY",
+            "anchor_tier": anchor_tier,
+            "policy": "STOP",
+            "rationale": "confident inactive",
+            "summary": "stop",
+            "tone": "neutral",
+        },
+    )
+    monkeypatch.setattr(
+        workflow,
+        "build_europe_pmc_query",
+        lambda intent, candidate: f"query:{intent}",
+    )
+
+    searched = []
+
+    class FakeClient:
+        def search(self, query, max_results=10):
+            searched.append((query, max_results))
+            return [
+                {
+                    "record_id": f"PMID:{len(searched)}",
+                    "title": "Counter-evidence review",
+                    "source_url": "https://europepmc.org/article/MED/123",
+                    "query": query,
+                    "retrieval_intents": [],
+                }
+            ]
+
+        def close(self):
+            pass
+
+    monkeypatch.setattr(workflow, "EuropePMCClient", FakeClient)
+
+    run = workflow.run_disease_candidate_retrieval(
+        "EFO_TEST", "candidate-1", budget=5, override_stop=True
+    )
+
+    assert run["routing"]["policy"] == "STOP"
+    assert run["routing"]["manual_override"] is True
+    assert run["budget"]["strategy"] == "manual_stop_override"
+    assert run["budget"]["intent_allocations"] == {
+        "MECHANISTIC": 0,
+        "COUNTER": 3,
+        "DISEASE_CONTEXT": 0,
+        "GENERAL": 2,
+    }
+    assert len(searched) == 2
+    assert len(run["records"]) == 2
+    assert all(record["annotation_status"] == "UNANNOTATED" for record in run["records"])
