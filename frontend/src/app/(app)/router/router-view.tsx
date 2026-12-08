@@ -180,7 +180,7 @@ export function RouterView({
           <div>
             <p className="text-sm font-semibold text-ink">No live evidence run selected</p>
             <p className="mt-1 text-xs leading-5 text-muted">
-              This page's policy matrix and controls are a deterministic preview. To run the pipeline, choose a disease, select a disease-linked candidate, score it with Fusion V1, and retrieve Europe PMC publications.
+              This page&apos;s policy matrix and controls are a deterministic preview. To run the pipeline, choose a disease, select a disease-linked candidate, score it with Fusion V1, and retrieve Europe PMC publications.
             </p>
           </div>
           <Button asChild>
