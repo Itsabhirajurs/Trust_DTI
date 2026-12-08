@@ -47,7 +47,7 @@ for ($i = 0; $i -lt $pool.items.Count; $i++) {
     Write-Host ("[{0}] {1} -> {2} ({3}) | anchor {4} [{5}]" -f ($i + 1), $compound, $item.gene_symbol, $item.uniprot_accession, $item.anchor_score, $item.anchor_tier)
 }
 
-$selection = Read-Host ""
+$selection = Read-Host "Choose a candidate number (1-$($pool.items.Count))"
 $selectedNumber = 0
 if (-not [int]::TryParse($selection, [ref]$selectedNumber)) {
     throw "Please enter a numeric candidate number."
