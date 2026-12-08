@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo, useState, type FormEvent } from "react";
 import {
   Check,
@@ -392,6 +393,20 @@ export function DiseaseDetail({
               </dd>
             </div>
           </dl>
+
+          <div className="shrink-0">
+            <Button asChild>
+              <Link
+                href={`/candidates?disease_id=${encodeURIComponent(detail.disease.disease_id)}&disease_name=${encodeURIComponent(detail.disease.name)}`}
+              >
+                Review candidates for this disease
+                <span aria-hidden> →</span>
+              </Link>
+            </Button>
+            <p className="mt-2 max-w-52 text-xs leading-5 text-muted">
+              Opens the disease-specific held-out pair pool for live Fusion V1 scoring.
+            </p>
+          </div>
         </div>
       </Card>
 
