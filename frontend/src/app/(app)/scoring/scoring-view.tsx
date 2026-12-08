@@ -646,7 +646,9 @@ function PairFormCard({
               </SelectContent>
             </Select>
             <FieldHint id="scoring-variant-hint">
-              Only the preserved Week 12 row-capped pilot checkpoint is available. No full-dataset Fusion V1 checkpoint has been trained and included in this workspace.
+              {variant === "full"
+                ? "Fusion V1.1 uses all eligible training rows for each split; install its local checkpoint bundle to activate full-scale scoring."
+                : "The preserved Week 12 checkpoint is the row-capped pilot. It remains available as a separate comparator."}
             </FieldHint>
           </div>
         ) : null}
@@ -766,7 +768,7 @@ function PairFormCard({
                     </div>
                     <p className="mt-2 text-[11px] leading-5 text-muted">
                       The recorded state comes from the earlier candidate
-                      pipeline. The Week 12 Fusion V1 model may disagree.
+                      pipeline. The {variant === "full" ? "Fusion V1.1" : "Week 12 Fusion V1"} model may disagree.
                     </p>
                   </div>
                 ) : null}
@@ -831,7 +833,7 @@ function PairFormCard({
             disabled={!ready}
           >
             <Sparkles aria-hidden />
-            Score with Fusion V1
+            {variant === "full" ? "Score with Fusion V1.1" : "Score with Week 12 Fusion V1"}
           </Button>
           <p className="text-center text-[11px] leading-5 text-muted">
             Not for clinical or regulatory decisions.
@@ -864,8 +866,8 @@ function ResultCard({
   const resultVariant = result?.envelope.data.variant ?? variant;
   const modelDescription =
     resultVariant === "full"
-      ? "unavailable full-dataset model"
-      : "preserved Week 12 Fusion V1 model";
+      ? "full-scale Fusion V1.1 model"
+      : "preserved Week 12 Fusion V1 pilot model";
   return (
     <Card className="flex min-h-[560px] min-w-0 flex-col overflow-hidden xl:col-span-7">
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border/80 px-5 py-4">
@@ -1012,8 +1014,9 @@ function ScoreResult({
           </div>
           <Table>
             <TableCaption className="sr-only">
-              Platt-calibrated model probabilities for inactive and active.
-              These are not clinical risks.
+              {data.variant === "full"
+                ? "Temperature-scaled Fusion V1.1 probabilities for inactive and active. These are not clinical risks."
+                : "Platt-calibrated Week 12 pilot probabilities for inactive and active. These are not clinical risks."}
             </TableCaption>
             <TableHeader>
               <TableRow>
