@@ -43,7 +43,7 @@ describe("about provenance helpers", () => {
       total: 7,
       present: 6,
       missing: 1,
-      missingNames: ["Fusion V1 reproduction manifest"],
+      missingNames: ["Week 12 Fusion V1 manifest"],
     });
   });
 
@@ -67,7 +67,7 @@ describe("about provenance helpers", () => {
     expect(fusionSummary(aboutFusionStatusFixture)).toMatchObject({
       label: "Available",
       tone: "purple",
-      detail: "fusion-v1-reproduction-20261204T083233Z",
+      detail: "trustdti-v1-chemberta-esm2-week12",
     });
     expect(fusionSummary(aboutMissingFusionFixture)).toMatchObject({
       label: "Unavailable",
