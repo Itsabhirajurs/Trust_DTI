@@ -70,7 +70,7 @@ def test_disease_candidate_score_uses_fusion_random_checkpoint(monkeypatch):
     result = workflow.score_disease_candidate("EFO_TEST", "candidate-1")
 
     assert captured == {"split": "random", "variant": "full", "candidate_id": "candidate-1"}
-    assert result["model_id"] == "week12-fusion"
+    assert result["model_id"] == "fusion-v1-full"
 
 
 def test_live_europe_pmc_run_saves_unannotated_records_and_supports_review(monkeypatch, tmp_path):
@@ -130,7 +130,7 @@ def test_live_europe_pmc_run_saves_unannotated_records_and_supports_review(monke
 
     run = workflow.run_disease_candidate_retrieval("EFO_TEST", "candidate-1", budget=5)
 
-    assert run["model_prediction"]["model_id"] == "week12-fusion"
+    assert run["model_prediction"]["model_id"] == "fusion-v1-full"
     assert run["routing"]["policy"] == "CONFIRM"
     assert len(client.calls) > 0
     assert run["records"][0]["annotation_status"] == "UNANNOTATED"
@@ -153,7 +153,7 @@ def test_empty_conformal_set_keeps_low_priority_budget(monkeypatch, tmp_path):
     monkeypatch.setattr(
         workflow,
         "_score_candidate",
-        lambda row, split="random": {
+        lambda row, split="random", variant="full": {
             "split": split,
             "model_id": "fusion-v1-full",
             "p_active": 0.50,
@@ -222,7 +222,7 @@ def test_confident_inactive_stop_can_be_explicitly_overridden_for_counter_search
         "_score_candidate",
         lambda row, split="random": {
             "split": split,
-            "model_id": "week12-fusion",
+            "model_id": "fusion-v1-full",
             "p_active": 0.0661,
             "conformal_set_text": "INACTIVE",
             "predicted_label": "INACTIVE",
