@@ -579,7 +579,7 @@ function PairFormCard({
       <div className="space-y-5 p-5">
         {onVariantChange ? (
           <div className="space-y-1.5">
-            <Label htmlFor="scoring-variant">Training set</Label>
+            <Label htmlFor="scoring-variant">Available model checkpoint</Label>
             <Select value={variant} onValueChange={onVariantChange}>
               <SelectTrigger
                 id="scoring-variant"
@@ -597,8 +597,7 @@ function PairFormCard({
               </SelectContent>
             </Select>
             <FieldHint id="scoring-variant-hint">
-              Compare the row-capped 5k pilot against the model trained on all
-              valid Network 1 pairs.
+              Only the preserved Week 12 row-capped pilot checkpoint is available. No full-dataset Fusion V1 checkpoint has been trained and included in this workspace.
             </FieldHint>
           </div>
         ) : null}
