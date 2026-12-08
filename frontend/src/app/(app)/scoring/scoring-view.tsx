@@ -330,7 +330,7 @@ export function ScoringView({
             tone="blue"
           />
           <MetricCard
-            label="Empirical marginal coverage"
+            label={variant === "full" ? "Empirical marginal coverage" : "Empirical marginal coverage"}
             value={
               metricsPending
                 ? "Loading"
