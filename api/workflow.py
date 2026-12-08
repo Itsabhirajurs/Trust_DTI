@@ -92,6 +92,36 @@ def _candidate_frame(disease_id: str) -> pd.DataFrame:
         ["pik", "accession"]
     )
 
+    # Retain only pairs that have both local model inputs: a standardised
+    # compound SMILES and a mapped human UniProt sequence. This makes every
+    # returned candidate genuinely scoreable by the local Fusion V1 service.
+    if not data_access.COMPOUNDS.is_file() or not data_access.SEQUENCES.is_file():
+        raise HTTPException(
+            status_code=503,
+            detail={
+                "code": "artifact_missing",
+                "message": "Local compound structures or human protein sequences are unavailable.",
+                "details": {
+                    "compounds_available": data_access.COMPOUNDS.is_file(),
+                    "sequences_available": data_access.SEQUENCES.is_file(),
+                },
+            },
+        )
+    available_piks = set(
+        pd.read_parquet(data_access.COMPOUNDS, columns=["parent_inchikey"])[
+            "parent_inchikey"
+        ].dropna().astype(str).str.strip()
+    )
+    available_accessions = set(
+        pd.read_parquet(data_access.SEQUENCES, columns=["accession"])[
+            "accession"
+        ].dropna().astype(str).str.strip()
+    )
+    predictions = predictions.loc[
+        predictions["pik"].isin(available_piks)
+        & predictions["accession"].isin(available_accessions)
+    ].copy()
+
     merged = predictions.merge(
         associations[
             [
@@ -248,9 +278,11 @@ def list_disease_candidates(disease_id: str, limit: int = 100, offset: int = 0) 
         "source_partition": "random split held-out pair pool",
         "items": items,
         "notes": [
-            "Pairs are drawn from the random-split held-out prediction artifact and joined to all direct disease–protein associations for the selected disease.",
+            "Pairs are drawn from the random-split classical-baseline prediction artifact and joined to all direct disease–protein associations for the selected disease.",
+            "Only pairs with a local standardised compound SMILES and a mapped human protein sequence are returned.",
             "The historical nine-pair Week 10 retrieval pilot is a separate fixed review sample and is not used as this disease-specific pool.",
             "Fusion V1 is run on demand for the selected pair. No classical-baseline probability is presented as a Fusion V1 prediction.",
+            "The source pair pool is random-split baseline held-out data; pair-level overlap with the separate Fusion V1 training subset has not been independently audited.",
             "Observed Network 1 assay labels are not exposed in this label-blind candidate review.",
         ],
     }
