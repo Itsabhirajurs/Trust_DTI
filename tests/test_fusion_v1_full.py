@@ -226,3 +226,21 @@ def test_full_fusion_score_maps_temperature_and_mondrian_result(monkeypatch):
     assert result["platt_slope"] is None
     assert result["temperature"] == 1.2
     assert result["conformal_set_text"] == "INACTIVE"
+
+
+
+def test_random_split_candidate_can_have_active_marginal_but_empty_mondrian_set():
+    # Exact seed-42 random-split calibration quantiles from the supplied package.
+    calibration = {
+        "alpha": 0.10,
+        "marginal": {"quantile": 0.3088864235263359},
+        "mondrian": {"quantiles": [0.36410819760774094, 0.24873303591988116]},
+    }
+    probabilities = [0.2505, 0.7495]
+
+    result = full.conformal_sets(probabilities, calibration)
+
+    assert result["marginal_conformal_set_text"] == "ACTIVE"
+    assert result["conformal_set_text"] == "EMPTY"
+    assert (1.0 - probabilities[1]) > result["class_conditional_quantiles"][1]
+    assert (1.0 - probabilities[1]) <= result["marginal_quantile"]
