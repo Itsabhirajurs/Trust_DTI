@@ -86,3 +86,35 @@ def test_load_candidates_normalizes_older_compact_export(tmp_path, monkeypatch):
     assert row["search_terms"] == "[]"
     assert row["chembl_id"] == ""
     assert pd.isna(row["max_phase"])
+
+
+def test_attach_compound_names_preserves_literature_search_terms(monkeypatch):
+    monkeypatch.setattr(
+        data_access,
+        "load_drug_identity",
+        lambda db, piks, synonym_types: pd.DataFrame(
+            [
+                {
+                    "pik": "AAAAAAAAAAAAAA-BBBBBBBBBB-C",
+                    "chembl_id": "CHEMBL1",
+                    "pref_name": "Preferred compound",
+                    "max_phase": 4,
+                    "synonyms": ["Alias one", "Alias two"],
+                    "search_terms": ["Preferred compound", "Alias one", "Alias two"],
+                    "name_match": "EXACT",
+                }
+            ]
+        ),
+    )
+
+    result = data_access.attach_compound_names(
+        pd.DataFrame({"pik": ["AAAAAAAAAAAAAA-BBBBBBBBBB-C"]})
+    )
+
+    assert result.loc[0, "compound_name"] == "Preferred compound"
+    assert result.loc[0, "compound_chembl_id"] == "CHEMBL1"
+    assert result.loc[0, "search_terms"] == [
+        "Preferred compound",
+        "Alias one",
+        "Alias two",
+    ]
