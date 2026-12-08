@@ -1,4 +1,4 @@
 # Add-on requirements for TrustDTI V1 fusion inference.
 # Select the right CPU/CUDA PyTorch wheel for your machine if necessary.
 torch>=2.6
-transformers==4.57.6
+transformers==5.26.0
