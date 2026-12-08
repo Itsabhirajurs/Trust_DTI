@@ -22,10 +22,12 @@ export function RouterContent() {
   const [anchorTier, setAnchorTier] = useState(DEFAULT_TIER);
   const [budget, setBudget] = useState(DEFAULT_BUDGET);
   const [runId, setRunId] = useState("");
+  const [pilotMode, setPilotMode] = useState(false);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     setRunId(params.get("run_id") ?? "");
+    setPilotMode(params.get("pilot") === "week10");
   }, []);
 
   const runQuery = useEvidenceRun(runId);
@@ -52,7 +54,7 @@ export function RouterContent() {
     anchor_tier: anchorTier,
     budget,
   });
-  const candidatesQuery = useCandidates();
+  const candidatesQuery = useCandidates({}, pilotMode);
 
   if (policyQuery.isPending) {
     return (
@@ -107,6 +109,7 @@ export function RouterContent() {
       candidatesError={candidatesQuery.error}
       onRetryCandidates={() => candidatesQuery.refetch()}
       isFetching={policyQuery.isFetching}
+      showHistoricalPilot={pilotMode}
       evidenceRun={runQuery.data?.data}
       evidenceRunPending={Boolean(runId) && runQuery.isPending}
       evidenceRunError={runQuery.error}
