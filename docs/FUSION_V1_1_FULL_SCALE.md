@@ -93,7 +93,11 @@ From the code checkout root:
 
     .\scripts\dev\import_fusion_v1_full_package.ps1 -PackageZip "C:\path\to\fusion_v1_full_seed42_2026-12-09.zip"
 
-Then restart FastAPI. Confirm GET /api/fusion/status?variant=full reports available: true, and score a known pair to compare inference with the teammate's recorded output.
+Then restart FastAPI and run the validation script:
+
+    .\scripts\dev\check_fusion_v1_full.ps1
+
+It checks that GET /api/fusion/status?variant=full reports available: true and loads the four split metrics. Then run the disease-aware workflow demonstration to exercise actual V1.1 inference and Europe PMC retrieval against a selected candidate.
 
 Install/confirm the fusion dependencies:
 
