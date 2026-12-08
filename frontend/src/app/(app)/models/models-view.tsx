@@ -156,12 +156,15 @@ export function ModelsView({
 
   const pilotSummary = asRecord(fusionStatus?.splits_summary);
   const fullSummary = asRecord(fullFusionStatus?.splits_summary);
-  const pilotRandom = asRecord(pilotSummary.random);
-  const pilotTemporal = asRecord(pilotSummary.temporal);
-  const pilotRandomAccuracy = numberValue(pilotRandom, "accuracy");
-  const pilotRandomRoc = numberValue(pilotRandom, "roc_auc");
-  const pilotRandomCoverage = numberValue(pilotRandom, "empirical_coverage_percent");
-  const pilotTemporalRoc = numberValue(pilotTemporal, "roc_auc");
+  const primarySummary = fullFusionStatus?.available ? fullSummary : pilotSummary;
+  const primaryRandom = asRecord(primarySummary.random);
+  const primaryTemporal = asRecord(primarySummary.temporal);
+  const primaryRandomAccuracy = numberValue(primaryRandom, "accuracy");
+  const primaryRandomRoc = numberValue(primaryRandom, "roc_auc");
+  const primaryRandomCoverage = numberValue(primaryRandom, "empirical_coverage_percent");
+  const primaryTemporalRoc = numberValue(primaryTemporal, "roc_auc");
+  const primaryLabel = fullFusionStatus?.available ? "Fusion V1.1 full-cohort" : "Week 12 Fusion V1 pilot";
+  const primaryNote = fullFusionStatus?.available ? "Seed-42 held-out result" : "Week 12 row-capped pilot · one run";
 
   function handleDownloadSplits() {
     if (!evidence.splits.length) {
@@ -189,32 +192,32 @@ export function ModelsView({
         className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4"
       >
         <MetricCard
-          label="Week 12 Fusion V1 random ROC-AUC"
-          value={formatAuc(pilotRandomRoc)}
-          note="Week 12 row-capped pilot · one run"
+          label={`${primaryLabel} random ROC-AUC`}
+          value={formatAuc(primaryRandomRoc)}
+          note={primaryNote}
           icon={Gauge}
           tone="purple"
         />
         <MetricCard
-          label="Week 12 random accuracy"
+          label={`${primaryLabel} random accuracy`}
           value={formatPercent(
-            pilotRandomAccuracy == null ? null : pilotRandomAccuracy * 100,
+            primaryRandomAccuracy == null ? null : primaryRandomAccuracy * 100,
           )}
-          note="Pilot test sample · not full-data training"
+          note={fullFusionStatus?.available ? "Full held-out test partition" : "Pilot test sample"}
           icon={FlaskConical}
           tone="blue"
         />
         <MetricCard
-          label="Week 12 random coverage"
-          value={formatPercent(pilotRandomCoverage)}
-          note="Empirical marginal coverage"
+          label={`${primaryLabel} random coverage`}
+          value={formatPercent(primaryRandomCoverage)}
+          note={fullFusionStatus?.available ? "Mondrian class-conditional coverage" : "Empirical marginal coverage"}
           icon={ShieldCheck}
           tone="teal"
         />
         <MetricCard
-          label="Week 12 temporal ROC-AUC"
-          value={formatAuc(pilotTemporalRoc)}
-          note="Pilot temporal test · one run"
+          label={`${primaryLabel} temporal ROC-AUC`}
+          value={formatAuc(primaryTemporalRoc)}
+          note={fullFusionStatus?.available ? "Temporal shift stress test" : "Pilot temporal test · one run"}
           icon={CalendarClock}
           tone="amber"
         />
