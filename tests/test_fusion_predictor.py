@@ -16,6 +16,18 @@ from src.model.fusion_predictor import (
 ROOT = Path(__file__).resolve().parents[1]
 ARTIFACT_ROOT = Path(os.getenv("TRUSTDTI_ARTIFACT_ROOT", str(ROOT))).expanduser().resolve()
 ARTIFACT_DIR = ARTIFACT_ROOT / "models" / "fusion_v1"
+_REQUIRED_ARTIFACTS = [
+    ARTIFACT_DIR / "scalers.json",
+    ARTIFACT_DIR / "calibration.json",
+    *[
+        ARTIFACT_DIR / f"trustdti_fusion_{split}.pt"
+        for split in ("random", "drugcold", "targetcold", "temporal")
+    ],
+]
+pytestmark = pytest.mark.skipif(
+    not all(path.is_file() for path in _REQUIRED_ARTIFACTS),
+    reason="requires the local git-ignored Week 12 Fusion V1 checkpoint bundle",
+)
 
 
 def predictor() -> FusionDTIPredictor:
