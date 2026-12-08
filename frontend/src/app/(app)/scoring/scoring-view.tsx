@@ -189,8 +189,8 @@ export function ScoringView({
         title={
           liveEnabled
             ? variant === "full"
-              ? "Full-dataset local model, not the original research checkpoint"
-              : "5k pilot local model, not the original research checkpoint"
+              ? "Full-dataset checkpoint unavailable"
+              : "Week 12 Fusion V1 checkpoint"
             : "Precomputed review set"
         }
         icon={ShieldAlert}
@@ -198,12 +198,12 @@ export function ScoringView({
         {liveEnabled ? (
           <>
             <p>
-              Scores, recorded metrics, and this banner use the locally trained
-              Fusion V1 model identified as{" "}
+              Scores, recorded metrics, and this banner use the preserved Week 12
+              ChemBERTa + ESM-2 Fusion V1 model identified as{" "}
               <span className="font-mono text-xs">
                 {provenance.modelId ?? "unknown"}
               </span>
-              . The original research checkpoints are not in this checkout.
+              . The four split-specific Week 12 checkpoints and their saved Platt/conformal calibration artifacts are loaded locally.
               Treat the output as triage evidence, not a verdict. Check the split
               and model ID before comparing scores, and treat a wide or empty
               conformal set as a stop signal for confident claims.
@@ -230,7 +230,7 @@ export function ScoringView({
           title="Recorded test metrics"
           description={
             variant === "full"
-              ? "Full-dataset local test metrics for the selected split. Not the original research checkpoint."
+              ? "Week 12 row-capped pilot test metrics for the selected split."
               : "Recorded metrics for the selected split. These are row-capped pilot results, not external validation."
           }
           actions={
@@ -242,9 +242,7 @@ export function ScoringView({
               <Badge tone={metricsUnavailable ? "amber" : "purple"} dot>
                 {metricsUnavailable
                   ? "Metrics unavailable"
-                  : variant === "full"
-                    ? "Full dataset"
-                    : "Locally retrained"}
+                  : "Week 12 V1 pilot"}
               </Badge>
             </>
           }
@@ -275,7 +273,7 @@ export function ScoringView({
             }
             note={
               variant === "full"
-                ? "Full-dataset local test split"
+                ? "Week 12 row-capped pilot split"
                 : "Local row-capped test split"
             }
             icon={Gauge}
@@ -295,13 +293,13 @@ export function ScoringView({
             tone="blue"
           />
           <MetricCard
-            label="Mondrian coverage"
+            label="Empirical marginal coverage"
             value={
               metricsPending
                 ? "Loading"
                 : metricsUnavailable
                   ? "Unavailable"
-                  : `${summary.mondrianCoveragePercent?.toFixed(1) ?? "-"}%`
+                  : `${summary.marginalCoveragePercent?.toFixed(1) ?? "-"}%`
             }
             note={`Nominal 90% at alpha ${status.alpha?.toFixed(2) ?? "0.10"}`}
             icon={ShieldCheck}
@@ -329,7 +327,7 @@ export function ScoringView({
           .{" "}
           {variant === "full"
             ? "Coverage is empirical on the full test split, not a formal guarantee."
-            : "Coverage is empirical on the pilot sample, not a formal guarantee."}
+            : "Coverage is empirical on the held-out pilot sample, not a formal future-data guarantee."}
         </p>
       </section>
 
@@ -397,7 +395,7 @@ function PublicScoringPanel({
       <SectionHeader
         id="scoring-precomputed-title"
         title="Stored candidate predictions"
-        description="Precomputed predictions for the label-blind candidate set. These come from the original research checkpoint, not the locally retrained model."
+        description="Stored label-blind candidate predictions from the Week 10 classical-baseline pipeline. Fusion V1 live scoring below is a separate model pipeline."
         icon={<Layers />}
       />
 
@@ -409,7 +407,7 @@ function PublicScoringPanel({
         <Card className="overflow-hidden">
           <Table>
             <TableCaption>
-              Original research checkpoint. Precomputed for public viewing;
+              Stored Week 10 baseline predictions. Precomputed for display;
               live pair scoring is available in the local build.
             </TableCaption>
             <TableHeader>
@@ -495,7 +493,7 @@ function ScoringUnavailable({ status }: { status: FusionStatusData }) {
               Rebuild the local model
             </p>
             <pre className="mt-2 overflow-x-auto rounded-md border border-border bg-[#f8fbfd] px-3 py-2 text-xs text-ink">
-              python -m src.model.train_fusion_v1_reproduction
+              The full-dataset checkpoint is not part of the preserved Week 12 model bundle. Select the Week 12 Fusion V1 pilot model to run predictions.
             </pre>
             <div className="mt-4 flex flex-wrap gap-2">
               <Button variant="secondary" asChild>
@@ -721,7 +719,7 @@ function PairFormCard({
                     </div>
                     <p className="mt-2 text-[11px] leading-5 text-muted">
                       The recorded state comes from the earlier candidate
-                      pipeline. The locally retrained model may disagree.
+                      pipeline. The Week 12 Fusion V1 model may disagree.
                     </p>
                   </div>
                 ) : null}
@@ -819,8 +817,8 @@ function ResultCard({
   const resultVariant = result?.envelope.data.variant ?? variant;
   const modelDescription =
     resultVariant === "full"
-      ? "full-dataset locally trained model"
-      : "5k pilot locally retrained model";
+      ? "unavailable full-dataset model"
+      : "preserved Week 12 Fusion V1 model";
   return (
     <Card className="flex min-h-[560px] min-w-0 flex-col overflow-hidden xl:col-span-7">
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border/80 px-5 py-4">
@@ -861,7 +859,7 @@ function ResultCard({
         ) : (
           <EmptyState
             title="Select or enter a pair to score"
-            body="The result panel will show the temperature-scaled probabilities, the conformal sets, and the model provenance. A conformal set can be empty or contain both classes."
+            body="The result panel will show Platt-calibrated probabilities, the conformal prediction set, and model provenance. A set can be empty or contain both classes."
             icon={Dna}
           />
         )}
@@ -871,8 +869,7 @@ function ResultCard({
         <div className="flex items-start gap-2">
           <ShieldAlert className="mt-0.5 size-4 shrink-0 text-amber" aria-hidden />
           <p className="text-[11px] leading-5 text-muted">
-            This score comes from the {modelDescription}, not the original
-            research checkpoint. It is a prioritisation signal, not evidence of
+            This score comes from the {modelDescription}. It is a prioritisation signal, not evidence of
             activity, efficacy, safety, or causality.{" "}
             <Link
               href="/models"
@@ -900,7 +897,7 @@ function ScoreResult({
   alpha: number | null;
 }) {
   const data = result.envelope.data;
-  const outcome = conformalOutcome(data.class_conditional);
+  const outcome = conformalOutcome(data.conformal_set_text);
   const label = scoreResultLabel(data);
 
   return (
@@ -922,7 +919,7 @@ function ScoreResult({
         <ScoreStat
           label="P(ACTIVE)"
           value={formatProbability(data.p_active)}
-          note="Temperature-scaled model probability"
+          note="Platt-calibrated model probability"
           icon={Target}
           tone="purple"
         />
@@ -943,7 +940,7 @@ function ScoreResult({
         <ScoreStat
           label={
             <span className="inline-flex items-center gap-1">
-              Class-conditional set
+              Conformal prediction set
               <HelpTip
                 term={contextHelp.uncertainty.term}
                 definition={contextHelp.uncertainty.definition}
@@ -951,7 +948,7 @@ function ScoreResult({
             </span>
           }
           value={outcome.label}
-          note={`Raw set: ${data.class_conditional || "not reported"}`}
+          note={`Prediction set: ${data.conformal_set_text || "not reported"}`}
           icon={outcome.isAbstain ? ShieldAlert : ShieldCheck}
           tone={outcome.tone}
         />
@@ -966,7 +963,7 @@ function ScoreResult({
           </div>
           <Table>
             <TableCaption className="sr-only">
-              Temperature-scaled model probabilities for inactive and active.
+              Platt-calibrated model probabilities for inactive and active.
               These are not clinical risks.
             </TableCaption>
             <TableHeader>
@@ -995,18 +992,13 @@ function ScoreResult({
         <div className="rounded-md border border-border p-4">
           <dl className="space-y-2.5 text-sm">
             <DetailRow label="Pair" value={label} />
+            <DetailRow label="Calibration" value="Platt scaling" />
             <DetailRow
-              label="Marginal set"
-              value={data.marginal || "Not reported"}
+              label="Conformal threshold"
+              value={data.calibration_quantile.toFixed(3)}
             />
-            <DetailRow
-              label="Class-conditional"
-              value={data.class_conditional || "Not reported"}
-            />
-            <DetailRow
-              label="Temperature"
-              value={data.temperature.toFixed(3)}
-            />
+            <DetailRow label="Platt slope" value={data.platt_slope.toFixed(3)} />
+            <DetailRow label="Platt intercept" value={data.platt_intercept.toFixed(3)} />
             <DetailRow
               label="Sequence length"
               value={`${formatCount(data.sequence_length)} residues`}
@@ -1081,14 +1073,14 @@ function CandidateComparison({
 }) {
   const agrees = recordedCandidateAgrees(
     candidate.conformal_state,
-    data.class_conditional,
+    data.conformal_set_text,
   );
 
   return (
     <div className="rounded-md border border-border bg-[#f8fbfd] p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-xs font-semibold uppercase tracking-wide text-muted">
-          Recorded candidate vs locally retrained model
+          Stored candidate state vs Week 12 Fusion V1 score
         </p>
         <Badge tone={agrees ? "blue" : "amber"} size="sm" dot>
           {agrees ? "Sets agree" : "Sets differ"}
@@ -1114,7 +1106,7 @@ function CandidateComparison({
         </div>
         <div className="rounded-md border border-border bg-surface p-3">
           <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">
-            Locally retrained score
+            Week 12 Fusion V1 score
           </p>
           <div className="mt-2 flex flex-wrap items-center gap-1.5">
             <Badge tone={outcomeTone} size="sm" dot>
@@ -1129,7 +1121,7 @@ function CandidateComparison({
       <p className="mt-3 text-xs leading-5 text-muted">
         {agrees
           ? "The sets agree on this pair. This is not validation, and the two pipelines can disagree elsewhere."
-          : "The sets disagree. The candidate artifact and the locally retrained model are different pipelines; neither output is a label."}
+          : "The sets disagree. The stored Week 10 candidate state and the Week 12 Fusion V1 score come from different pipelines; neither output is a confirmed interaction."}
       </p>
     </div>
   );

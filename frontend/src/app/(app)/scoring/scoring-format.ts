@@ -10,15 +10,14 @@ export type Candidate = CandidateListData["items"][number];
 
 export type ScoringMode = "candidate" | "custom";
 
-export const DEFAULT_SCORING_VARIANT: FusionVariant = "full";
+export const DEFAULT_SCORING_VARIANT: FusionVariant = "reproduction";
 
 export const scoringVariants = [
-  { key: DEFAULT_SCORING_VARIANT, label: "Full dataset (~1.9M pairs)" },
-  { key: "reproduction", label: "5k pilot (row-capped)" },
+  { key: "reproduction", label: "Week 12 Fusion V1 (5k pilot)" },
 ] as const;
 
 export function isFusionVariant(value: string): value is FusionVariant {
-  return value === "reproduction" || value === "full";
+  return value === "reproduction";
 }
 
 export function scoringVariantLabel(variant: string): string {
@@ -278,7 +277,8 @@ export type FusionTestSummary = {
   brierScore: number | null;
   logLoss: number | null;
   marginalCoveragePercent: number | null;
-  mondrianCoveragePercent: number | null;
+  activeCoveragePercent: number | null;
+  inactiveCoveragePercent: number | null;
   emptySetCount: number | null;
   meanSetSize: number | null;
 };
@@ -290,7 +290,7 @@ export function fusionTestSummary(
   const test = asRecord(metrics.test_metrics);
   const conformal = asRecord(metrics.conformal);
   const marginal = asRecord(conformal.marginal);
-  const mondrian = asRecord(conformal.mondrian);
+  const classwise = asRecord(conformal.classwise_empirical);
 
   return {
     modelId: stringValue(metrics, "model_id"),
@@ -304,16 +304,10 @@ export function fusionTestSummary(
       marginal,
       "empirical_coverage_percent",
     ),
-    mondrianCoveragePercent: numberValue(
-      mondrian,
-      "empirical_coverage_percent",
-    ),
-    emptySetCount:
-      numberValue(mondrian, "empty_set_count") ??
-      numberValue(marginal, "empty_set_count"),
-    meanSetSize:
-      numberValue(mondrian, "mean_prediction_set_size") ??
-      numberValue(marginal, "mean_prediction_set_size"),
+    activeCoveragePercent: numberValue(classwise, "active_coverage_percent"),
+    inactiveCoveragePercent: numberValue(classwise, "inactive_coverage_percent"),
+    emptySetCount: numberValue(marginal, "empty_set_count"),
+    meanSetSize: numberValue(marginal, "mean_prediction_set_size"),
   };
 }
 

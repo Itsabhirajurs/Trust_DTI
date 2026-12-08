@@ -29,7 +29,7 @@ export const ArtifactMissing: Story = {
   render: () => (
     <ApiErrorState
       error={
-        new ApiError("Fusion V1 reproduction artifacts are unavailable.", {
+        new ApiError("Week 12 Fusion V1 artifacts are unavailable.", {
           status: 503,
           code: "artifact_missing",
           requestId: "demo-request",

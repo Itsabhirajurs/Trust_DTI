@@ -662,7 +662,7 @@ function CandidateDetail({ candidate }: { candidate?: Candidate }) {
         </div>
 
         <p className="text-[11px] leading-5 text-muted">
-          p(ACTIVE) is the classical baseline output from the original research checkpoint. Candidate states are artifact-backed and label-blind.
+          p(ACTIVE) and conformal state are stored Week 10 classical-baseline outputs. They are label-blind and separate from live Week 12 Fusion V1 scoring.
         </p>
 
         <div className="flex flex-wrap gap-2">

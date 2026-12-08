@@ -78,7 +78,7 @@ export const pageCopy = {
   models: {
     title: "Model evidence",
     description:
-      "Review the full-dataset Fusion V1 benchmark across four splits, with the pilot and original checkpoint kept as provenance.",
+      "Review the preserved Week 12 row-capped Fusion V1 model across random, drug-cold, target-cold and temporal evaluations.",
     chips: [],
   },
   scoring: {
@@ -146,7 +146,7 @@ export const glossary = [
       "A prediction set that can contain zero, one, or both classes. Larger sets mean less certainty.",
   },
   {
-    term: "Mondrian conformal",
+    term: "Split-conformal coverage",
     definition:
       "A conformal method that calibrates separately within groups so coverage can be inspected by subgroup.",
   },
@@ -238,9 +238,9 @@ export const contextHelp = {
       "An evaluation setting that holds out drugs, targets, or time periods to test a harder kind of generalisation.",
   },
   mondrianConformal: {
-    term: "Mondrian coverage",
+    term: "Split-conformal coverage",
     definition:
-      "Empirical coverage for a conformal method calibrated within groups. Compare it with the nominal target; it is not a clinical guarantee.",
+      "The saved Week 12 Fusion V1 predictor applies one split-specific nonconformity threshold at alpha 0.10. Reported coverage is empirical on its held-out pilot sample, not a guarantee under distribution shift.",
   },
   probability: {
     term: "p(ACTIVE)",

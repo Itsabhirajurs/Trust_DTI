@@ -28,7 +28,7 @@ import {
 } from "./scoring-format";
 import { ScoringHeader, ScoringView } from "./scoring-view";
 
-const DEFAULT_SPLIT: FusionSplit = "random";
+const DEFAULT_SPLIT: FusionSplit = "targetcold";
 const LIVE_SCORING_ENABLED =
   process.env.NEXT_PUBLIC_ENABLE_LIVE_SCORING !== "false";
 

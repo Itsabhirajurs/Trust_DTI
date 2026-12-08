@@ -197,6 +197,6 @@ export const diseaseDetailFixture: DiseaseDetailData = {
     "Disease links are curated Open Targets associations, not causal probabilities.",
     "Compound links are measured Network 1 assay labels, not literature evidence.",
     "The Week 11 annotation sheets remain PENDING; no adaptive-retrieval benefit is claimed.",
-    "Live Fusion V1 scoring uses a local reproduction; its scores are not the missing original Week 12 checkpoint.",
+    "Live Fusion V1 scoring uses the preserved Week 12 row-capped checkpoint; its output is a prioritisation signal, not proof of binding.",
   ],
 };

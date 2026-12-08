@@ -51,7 +51,7 @@ export const Grid: Story = {
         icon={Gauge}
       />
       <MetricCard
-        label="Mondrian coverage"
+        label="Split-conformal coverage"
         value="—"
         note="Random split · pilot"
         tone="purple"

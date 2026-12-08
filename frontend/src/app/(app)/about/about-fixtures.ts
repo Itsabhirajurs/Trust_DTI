@@ -23,7 +23,7 @@ export const aboutHealthFixture: HealthData = {
     { name: "Week 10 candidates", present: true, rows: null },
     { name: "Week 12 execution evidence", present: true, rows: null },
     { name: "Open Targets disease metadata", present: true, rows: 45896 },
-    { name: "Fusion V1 reproduction manifest", present: true, rows: null },
+    { name: "Week 12 Fusion V1 manifest", present: true, rows: null },
     { name: "ChEMBL 37 SQLite", present: true, rows: null },
   ],
 };
@@ -34,7 +34,7 @@ export const aboutDegradedHealthFixture: HealthData = {
   artifacts: [
     ...aboutHealthFixture.artifacts.slice(0, 5),
     {
-      name: "Fusion V1 reproduction manifest",
+      name: "Week 12 Fusion V1 manifest",
       present: false,
       rows: null,
     },
@@ -123,7 +123,7 @@ export const aboutOverviewFixture: OverviewData = {
     "Disease links are curated Open Targets associations, not causal probabilities.",
     "Compound links are measured Network 1 assay labels, not literature evidence.",
     "The Week 11 annotation sheets remain PENDING; no adaptive-retrieval benefit is claimed.",
-    "Live Fusion V1 scoring uses a local reproduction; its scores are not the missing original Week 12 checkpoint.",
+    "Live Fusion V1 scoring uses the preserved Week 12 row-capped checkpoint; its output is a prioritisation signal, not proof of binding.",
   ],
 };
 
@@ -131,12 +131,12 @@ export const aboutFusionStatusFixture: FusionStatusData = {
   available: true,
   variant: "reproduction",
   missing: [],
-  model_id: "fusion-v1-reproduction-20261204T083233Z",
-  artifact_version: "fusion-v1-reproduction-1",
-  created_utc: "2026-12-04T14:02:39+05:30",
+  model_id: "trustdti-v1-chemberta-esm2-week12",
+  artifact_version: "week12-fusion-v1-2026-11-25",
+  created_utc: "2026-11-25",
   description:
-    "Locally retrained ChemBERTa + ESM-2 fusion reproduction. Row-capped pilot; not external validation.",
-  not_the_original_week12_checkpoint: true,
+    "Preserved Week 12 ChemBERTa + ESM-2 fusion MLP with split-specific Platt calibration and conformal thresholds. Row-capped pilot; not external validation.",
+  not_the_original_week12_checkpoint: false,
   alpha: 0.1,
   sample_caps: { train: 5000, calib: 1000, test: 2000 },
   encoders: {
@@ -147,8 +147,8 @@ export const aboutFusionStatusFixture: FusionStatusData = {
   },
   splits: ["random", "drugcold", "targetcold", "temporal"],
   notes: [
-    "Fusion V1 is a local reproduction trained on a row-capped pilot sample.",
-    "Unavailable status is expected when reproduction artifacts are missing.",
+    "The four split-specific Week 12 checkpoints are separate models, not an ensemble.",
+    "Metrics are row-capped, single-run pilot results without external validation.",
   ],
 };
 
@@ -156,5 +156,5 @@ export const aboutMissingFusionFixture: FusionStatusData = {
   ...aboutFusionStatusFixture,
   available: false,
   model_id: null,
-  missing: ["models/fusion_v1_reproduction/manifest.json"],
+  missing: ["models/fusion_v1/artifact_manifest.json"],
 };

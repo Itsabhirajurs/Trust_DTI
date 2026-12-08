@@ -96,7 +96,7 @@ export function fusionSummary(status: FusionStatusData | null | undefined): {
   return {
     label: "Available",
     tone: "purple",
-    detail: status.model_id ?? "Locally retrained model",
+    detail: status.model_id ?? "Preserved Week 12 model",
   };
 }
 

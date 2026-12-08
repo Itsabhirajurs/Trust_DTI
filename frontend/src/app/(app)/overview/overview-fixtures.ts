@@ -88,7 +88,7 @@ export const overviewFixture: OverviewData = {
     "Disease links are curated Open Targets associations, not causal probabilities.",
     "Compound links are measured Network 1 assay labels, not literature evidence.",
     "The Week 11 annotation sheets remain PENDING; no adaptive-retrieval benefit is claimed.",
-    "Live Fusion V1 scoring uses a local reproduction; its scores are not the missing original Week 12 checkpoint.",
+    "Live Fusion V1 scoring uses the preserved Week 12 row-capped checkpoint; its output is a prioritisation signal, not proof of binding.",
   ],
 };
 
@@ -103,7 +103,7 @@ export const healthFixture: HealthData = {
     { name: "Week 10 candidates", present: true, rows: null },
     { name: "Week 12 execution evidence", present: true, rows: null },
     { name: "Open Targets disease metadata", present: true, rows: 45896 },
-    { name: "Fusion V1 reproduction manifest", present: true, rows: null },
+    { name: "Week 12 Fusion V1 manifest", present: true, rows: null },
     { name: "ChEMBL 37 SQLite", present: true, rows: null },
   ],
 };

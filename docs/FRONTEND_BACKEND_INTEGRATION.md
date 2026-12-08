@@ -1,0 +1,111 @@
+# TrustDTI frontend + Week 12 Fusion V1 backend integration
+
+## What this integration connects
+
+- Next.js frontend (port 3000) to a local FastAPI backend (port 8000).
+- Network 1 measured DTI, Network 2 curated disease associations, the frozen Week 10 candidate set, baseline metrics, and Week 12 evidence.
+- The preserved Week 12 ChemBERTa + ESM-2 Fusion V1 predictor, using the four original split-specific checkpoints and their scaler/calibration metadata.
+
+The dashboard reads existing local artifacts. It does not regenerate datasets, perform literature retrieval, or create a continuously updating graph. The original research data and model binaries remain on the workstation and are not committed.
+
+## Supported folder layouts
+
+The original data workspace is `C:\Users\91701\code\Trust_DTI`. The integration clone may be nested inside it or beside it:
+
+```text
+# Nested clone (as used in the earlier terminal path)
+Trust_DTI/
+  data/
+  reports/
+  outputs/
+  models/fusion_v1/
+  .venv/
+  Trust_DTI_Frontend/  # Git clone on feature/frontend-integration
+    api/
+    frontend/
+    src/
+
+# Sibling clone is also supported
+code/
+  Trust_DTI/           # local data/model workspace + .venv
+  Trust_DTI_Frontend/  # Git clone on feature/frontend-integration
+```
+
+`start_api.ps1` looks for the original `data\processed\network1_v1.parquet` and reuses the original project `.venv`. To bypass auto-detection, set `TRUSTDTI_ARTIFACT_ROOT` to the original Trust_DTI folder.
+
+## Install dependencies
+
+Run from the integration clone root in PowerShell:
+
+```powershell
+$artifactRoot = "C:\Users\91701\code\Trust_DTI"
+$python = Join-Path $artifactRoot ".venv\Scripts\python.exe"
+
+& $python -m pip install -r requirements-api.txt
+& $python -m pip install -r requirements-fusion.txt
+```
+
+The first real SMILES/sequence prediction uses pinned Hugging Face encoder revisions (`DeepChem/ChemBERTa-77M-MLM` and `facebook/esm2_t6_8M_UR50D`). Their encoder weights must be available in the local Hugging Face cache; internet may be needed on first prediction. Start with CPU inference.
+
+## Configure frontend
+
+Copy `frontend/.env.local.example` to `frontend/.env.local`. The default API URL is `http://127.0.0.1:8000`. This file is ignored by Git.
+
+## Start both servers
+
+Terminal 1, from the integration clone root:
+
+```powershell
+.\scripts\dev\start_api.ps1
+```
+
+Terminal 2, from the integration clone root:
+
+```powershell
+.\scripts\dev\start_web.ps1
+```
+
+Open `http://localhost:3000`. API documentation: `http://127.0.0.1:8000/docs`. Health check: `http://127.0.0.1:8000/api/health`.
+
+## Fast API cross-check
+
+With the backend running, open a third PowerShell terminal at the integration clone root:
+
+```powershell
+.\scripts\dev\check_api.ps1
+```
+
+This checks health, overview, disease search/detail, candidates, router policy/simulation, model evidence, baseline metrics, and Fusion V1 status/metrics. To also run one actual prediction through the saved Fusion V1 checkpoint:
+
+```powershell
+.\scripts\dev\check_api.ps1 -ScoreFirstCandidate
+```
+
+The first inference may need to download the pinned ChemBERTa and ESM-2 encoder weights. The prediction check has a 10-minute request timeout.
+
+## Verify
+
+From the integration clone root, in a third terminal:
+
+```powershell
+$env:TRUSTDTI_ARTIFACT_ROOT = "C:\Users\91701\code\Trust_DTI"
+$python = Join-Path $env:TRUSTDTI_ARTIFACT_ROOT ".venv\Scripts\python.exe"
+
+& $python -m compileall -q api src
+& $python -m pytest tests\test_data_access_candidates.py tests\test_fusion_predictor.py -q
+& $python -m pytest tests\test_api.py tests\test_fusion_api_contract.py -q
+```
+
+The first pair checks schema normalization and the saved checkpoint inference path. The API tests read the real local Parquet/CSV/JSON artifacts and include the expected Week 12 disease examples and candidate counts. Do not treat a green frontend build alone as proof that those data-backed requests work.
+
+## Live Fusion V1 scoring
+
+The scorer uses `models/fusion_v1/` in the original artifact root, not a reproduction model. It supports `random`, `drugcold`, `targetcold`, and `temporal` split checkpoints. The four are separate models, not an ensemble. `targetcold` is the default.
+
+A manual SMILES + protein sequence request runs the pinned ChemBERTa and ESM-2 encoders, concatenates their 384-D and 320-D embeddings, and passes the 704-D vector to the selected saved MLP checkpoint, scaler, Platt calibration and conformal threshold. Candidate scoring reads the candidate's SMILES and UniProt sequence from the existing local Parquet files.
+
+Full-dataset Fusion V1 is not available in this Week 12 artifact bundle; the API reports it as unavailable instead of substituting a different model. Predictions are prioritisation signals, not proof of binding or efficacy.
+
+## Data safety
+
+Do not commit `data/`, model `.pt` checkpoints, `.joblib` scalers, ChEMBL SQLite, credentials, raw retrieval records, private annotation sheets, or retrieval strategy keys. The integration code and tests can be committed; the data and model binaries remain local.

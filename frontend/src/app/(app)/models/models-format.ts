@@ -247,7 +247,7 @@ export function fullSplitSummaryToCsv(status: FusionStatusData): string {
     "roc_auc",
     "average_precision",
     "brier_score",
-    "mondrian_coverage_percent",
+    "empirical_coverage_percent",
     "empty_set_count",
   ];
   const body = order.map((key) => {
@@ -262,7 +262,7 @@ export function fullSplitSummaryToCsv(status: FusionStatusData): string {
       numberValue(row, "roc_auc") ?? "",
       numberValue(row, "average_precision") ?? "",
       numberValue(row, "brier_score") ?? "",
-      numberValue(row, "mondrian_coverage_percent") ?? "",
+      numberValue(row, "empirical_coverage_percent") ?? "",
       numberValue(row, "empty_set_count") ?? "",
     ]
       .map(csvValue)

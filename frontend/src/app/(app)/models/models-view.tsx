@@ -154,14 +154,14 @@ export function ModelsView({
     ? evidence.baseline_splits
     : evidence.splits.map((split) => split.split);
 
-  const fullSummary = asRecord(fullFusionStatus?.splits_summary);
+  const fullSummary = asRecord(fusionStatus?.splits_summary);
   const fullRandom = asRecord(fullSummary.random);
   const fullTemporal = asRecord(fullSummary.temporal);
   const fullRandomAccuracy = numberValue(fullRandom, "accuracy");
   const fullRandomRoc = numberValue(fullRandom, "roc_auc");
   const fullRandomCoverage = numberValue(
     fullRandom,
-    "mondrian_coverage_percent",
+    "empirical_coverage_percent",
   );
   const fullTemporalRoc = numberValue(fullTemporal, "roc_auc");
 
@@ -191,32 +191,32 @@ export function ModelsView({
         className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4"
       >
         <MetricCard
-          label="Full Fusion V1 random ROC-AUC"
+          label="Week 12 Fusion V1 random ROC-AUC"
           value={formatAuc(fullRandomRoc)}
-          note="Full dataset · one local run"
+          note="5k pilot · one recorded run"
           icon={Gauge}
           tone="purple"
         />
         <MetricCard
-          label="Full random accuracy"
+          label="Week 12 random accuracy"
           value={formatPercent(
             fullRandomAccuracy == null ? null : fullRandomAccuracy * 100,
           )}
-          note="Full dataset · held-out random test"
+          note="5k pilot · held-out random test"
           icon={FlaskConical}
           tone="blue"
         />
         <MetricCard
-          label="Full random coverage"
+          label="Week 12 random coverage"
           value={formatPercent(fullRandomCoverage)}
-          note="Mondrian empirical coverage"
+          note="Empirical marginal coverage"
           icon={ShieldCheck}
           tone="teal"
         />
         <MetricCard
-          label="Full temporal ROC-AUC"
+          label="Week 12 temporal ROC-AUC"
           value={formatAuc(fullTemporalRoc)}
-          note="Full dataset · forward-time stress test"
+          note="5k pilot · forward-time stress test"
           icon={CalendarClock}
           tone="amber"
         />
@@ -237,14 +237,14 @@ export function ModelsView({
 
       <div className="grid gap-4 xl:grid-cols-12">
         <div className="min-w-0 space-y-4 xl:col-span-8">
-          {fullFusionStatus?.available ? (
-            <FullDatasetSplitTable status={fullFusionStatus} />
+          {fusionStatus?.available ? (
+            <FullDatasetSplitTable status={fusionStatus} />
           ) : null}
 
           <div className="space-y-3 pt-2">
             <SectionHeader
-              title="Original research checkpoint by split"
-              description="Pilot-era comparison retained for provenance; not the full-dataset run."
+              title="Week 12 Fusion V1 by split"
+              description="Saved Week 12 row-capped Fusion V1 results, kept separate from classical baseline metrics."
               icon={<FlaskConical />}
             />
             <SplitChart
@@ -262,14 +262,14 @@ export function ModelsView({
 
         <div className="min-w-0 space-y-4 xl:col-span-4">
           <ModelIdentityCard
-            title="Full-dataset model"
+            title="Full-dataset model (unavailable)"
             status={fullFusionStatus}
             pending={fullFusionStatusPending}
             error={fullFusionStatusError}
             onRetry={onRetryFullFusionStatus}
           />
           <ModelIdentityCard
-            title="5k pilot provenance"
+            title="Week 12 Fusion V1 checkpoint"
             status={fusionStatus}
             pending={fusionStatusPending}
             error={fusionStatusError}
@@ -283,7 +283,7 @@ export function ModelsView({
       <section className="space-y-3">
         <SectionHeader
           title="Four splits, four questions"
-          description="Full-dataset Fusion V1 across four generalisation stress tests."
+          description="Week 12 row-capped Fusion V1 across four generalisation stress tests."
           icon={<Layers />}
           actions={
             <HelpTip
@@ -575,7 +575,7 @@ function FullDatasetSplitTable({ status }: { status: FusionStatusData }) {
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement("a");
     anchor.href = url;
-    anchor.download = "full_dataset_split_metrics.csv";
+    anchor.download = "week12_fusion_v1_split_metrics.csv";
     document.body.appendChild(anchor);
     anchor.click();
     anchor.remove();
@@ -587,17 +587,16 @@ function FullDatasetSplitTable({ status }: { status: FusionStatusData }) {
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border/80 px-5 py-4">
         <div>
           <p className="text-sm font-semibold text-ink">
-            Full-dataset Fusion V1 benchmark (local)
+            Week 12 Fusion V1 pilot benchmark
           </p>
           <p className="mt-0.5 text-xs leading-5 text-muted">
-            Trained on all valid Network 1 pairs (1,006,838 compounds, 2,312
-            proteins). The 5k pilot is retained as provenance in the model
-            card, not blended into these values.
+            Original row-capped split checkpoints. Each split is a separate
+            model; metrics are the saved Week 12 pilot results, not full-dataset training.
           </p>
         </div>
         <div className="flex items-center gap-2">
           <Badge tone="purple" size="sm" dot>
-            Full dataset
+            5k pilot
           </Badge>
           <Button variant="secondary" size="sm" onClick={handleDownload}>
             <Download aria-hidden />
@@ -607,8 +606,7 @@ function FullDatasetSplitTable({ status }: { status: FusionStatusData }) {
       </div>
       <Table>
         <TableCaption className="px-4 pb-4 text-left">
-          Model ID: {status.model_id ?? "not reported"}. Temporal Mondrian
-          coverage reflects pre-2020 vs. post-2020 distribution shift.
+          Model ID: {status.model_id ?? "not reported"}. Coverage is empirical on the evaluated pilot test sample and is not a future-data guarantee.
         </TableCaption>
         <TableHeader>
           <TableRow>
@@ -617,7 +615,7 @@ function FullDatasetSplitTable({ status }: { status: FusionStatusData }) {
             <TableHead className="text-right">Accuracy</TableHead>
             <TableHead className="text-right">Balanced acc.</TableHead>
             <TableHead className="text-right">ROC-AUC</TableHead>
-            <TableHead className="text-right">Mondrian cov.</TableHead>
+            <TableHead className="text-right">Empirical cov.</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -627,7 +625,7 @@ function FullDatasetSplitTable({ status }: { status: FusionStatusData }) {
             const acc = numberValue(row, "accuracy");
             const balAcc = numberValue(row, "balanced_accuracy");
             const rocAuc = numberValue(row, "roc_auc");
-            const cov = numberValue(row, "mondrian_coverage_percent");
+            const cov = numberValue(row, "empirical_coverage_percent");
             return (
               <TableRow key={splitKey}>
                 <TableCell className="font-medium text-ink">
@@ -670,7 +668,7 @@ function SplitCards({ summary }: { summary: Record<string, unknown> }) {
         const rocAuc = numberValue(row, "roc_auc");
         const accuracy = numberValue(row, "accuracy");
         const balancedAccuracy = numberValue(row, "balanced_accuracy");
-        const coverage = numberValue(row, "mondrian_coverage_percent");
+        const coverage = numberValue(row, "empirical_coverage_percent");
         return (
           <Card key={definition.key} className="hover-lift p-5">
             <div className="flex items-start justify-between gap-2">
@@ -680,7 +678,7 @@ function SplitCards({ summary }: { summary: Record<string, unknown> }) {
                 <Icon className="size-4" aria-hidden />
               </span>
               <Badge tone="purple" size="sm">
-                Full dataset
+                5k pilot
               </Badge>
             </div>
             <h3 className="mt-3 text-base font-semibold">{definition.label}</h3>
@@ -714,7 +712,7 @@ function SplitCards({ summary }: { summary: Record<string, unknown> }) {
                 </dd>
               </div>
               <div className="flex items-center justify-between gap-2">
-                <dt className="text-muted">Mondrian coverage</dt>
+                <dt className="text-muted">Empirical marginal coverage</dt>
                 <dd className="font-semibold tabular-nums text-ink">
                   {formatPercent(coverage)}
                 </dd>
@@ -782,8 +780,8 @@ function ModelIdentityCard({
       <div className="mt-3 rounded-md border border-border bg-[#f8fbfd] p-3">
         <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">
           {status.variant === "full"
-            ? "Full-dataset locally retrained model"
-            : "Pilot locally retrained model"}
+            ? "Full-dataset Fusion V1 is unavailable"
+            : "Preserved Week 12 Fusion V1 checkpoint"}
         </p>
         <p className="mt-1 break-all font-mono text-xs leading-5 text-ink">
           {status.model_id ?? "Model ID not reported"}
@@ -802,7 +800,7 @@ function ModelIdentityCard({
       </div>
       {status.not_the_original_week12_checkpoint ? (
         <p className="mt-3 rounded-md border border-amber/25 bg-amber-soft px-3 py-2 text-xs leading-5 text-[#7c521a]">
-          This is not the original research checkpoint.
+          This is the preserved Week 12 research checkpoint. It is a row-capped pilot model, not an externally validated model.
         </p>
       ) : null}
       <dl className="mt-3 space-y-2 text-xs">

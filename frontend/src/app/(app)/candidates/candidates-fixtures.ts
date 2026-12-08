@@ -24,7 +24,7 @@ export const candidateListFixture: CandidateListData = {
     "The candidate set is label-blind: the observed DTI label and retrieved text are not shown here.",
     "Candidate conformal states are artifact-backed. The ACTIVE display threshold used elsewhere is a separate legacy view rule.",
     "The candidate map plots classical baseline p(ACTIVE) against the curated disease anchor score. Colour encodes conformal state, and the table repeats every value.",
-    "The local reproduction is not the missing original Week 12 checkpoint. It is a prioritisation aid, not proof of interaction or clinical benefit.",
+    "The preserved Week 12 Fusion V1 checkpoint is a prioritisation aid, not proof of interaction or clinical benefit.",
   ],
   items: [
     {

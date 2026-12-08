@@ -42,12 +42,6 @@ describe("fusion scoring formatting", () => {
       split: "temporal",
       candidateId: "candidate-1",
     });
-    const fullVariant = scoringKey({
-      mode: "candidate",
-      split: "random",
-      candidateId: "candidate-1",
-      variant: "full",
-    });
     const pilotVariant = scoringKey({
       mode: "candidate",
       split: "random",
@@ -69,7 +63,6 @@ describe("fusion scoring formatting", () => {
 
     expect(candidate).toBe(sameCandidate);
     expect(candidate).not.toBe(otherSplit);
-    expect(candidate).toBe(fullVariant);
     expect(candidate).not.toBe(pilotVariant);
     expect(candidate).not.toBe(custom);
     expect(custom).toBe(sameCustom);
@@ -149,34 +142,31 @@ describe("fusion scoring formatting", () => {
     expect(recordedCandidateAgrees("UNCERTAIN", "ACTIVE")).toBe(false);
   });
 
-  it("defaults to the full dataset and keeps scorer and metrics provenance aligned", () => {
-    expect(DEFAULT_SCORING_VARIANT).toBe("full");
+  it("defaults to the preserved Week 12 model and keeps scorer and metrics provenance aligned", () => {
+    expect(DEFAULT_SCORING_VARIANT).toBe("reproduction");
 
     const provenance = scoringModelAgreement(
-      fullScoringMetricsFixture,
-      fullScoringStatusFixture,
+      scoringMetricsFixture,
+      scoringStatusFixture,
     );
-    expect(provenance.modelId).toBe("fusion-v1-full-20261204T184537Z");
+    expect(provenance.modelId).toBe("trustdti-v1-chemberta-esm2-week12");
     expect(provenance.metricsModelId).toBe(provenance.statusModelId);
     expect(provenance.agrees).toBe(true);
-
-    const mismatched = scoringModelAgreement(fullScoringMetricsFixture, {
-      ...fullScoringStatusFixture,
-      model_id: "fusion-v1-reproduction-20261204T083233Z",
-    });
-    expect(mismatched.agrees).toBe(false);
+    expect(fullScoringStatusFixture.available).toBe(false);
   });
 
   it("reads local test metrics and conformal diagnostics", () => {
     const summary = fusionTestSummary(scoringMetricsFixture);
 
-    expect(summary.modelId).toBe("fusion-v1-reproduction-20261204T083233Z");
-    expect(summary.nTest).toBe(2000);
-    expect(summary.rocAuc).toBeCloseTo(0.8798799837351341, 10);
-    expect(summary.averagePrecision).toBeCloseTo(0.7769963885936225, 10);
-    expect(summary.mondrianCoveragePercent).toBe(92.4);
+    expect(summary.modelId).toBe("trustdti-v1-chemberta-esm2-week12");
+    expect(summary.nTest).toBe(1999);
+    expect(summary.rocAuc).toBeCloseTo(0.8342582354, 10);
+    expect(summary.averagePrecision).toBeCloseTo(0.6844016474, 10);
+    expect(summary.marginalCoveragePercent).toBeCloseTo(93.3466733, 6);
+    expect(summary.activeCoveragePercent).toBeCloseTo(87.2919818, 6);
+    expect(summary.inactiveCoveragePercent).toBeCloseTo(96.3378176, 6);
     expect(summary.emptySetCount).toBe(0);
-    expect(summary.meanSetSize).toBe(1.328);
+    expect(summary.meanSetSize).toBeCloseTo(1.4292146, 6);
   });
 
   it("formats probabilities, counts, timestamps and labels", () => {

@@ -211,7 +211,7 @@ export function AboutView({
             }
           />
           <MetricCard
-            label="Retrained model"
+            label="Week 12 Fusion V1 model"
             value={fusionPending ? "Loading" : fusion.label}
             note={fusion.detail}
             icon={Cpu}
@@ -223,8 +223,7 @@ export function AboutView({
           <span className="font-medium text-ink">
             {publicReleaseLabel(health?.release)}
           </span>
-          . The locally retrained model is distinct from the original research
-          checkpoint.
+          . The scorer uses the preserved Week 12 model checkpoints. These are row-capped pilot models, not externally validated models.
         </p>
       </section>
 

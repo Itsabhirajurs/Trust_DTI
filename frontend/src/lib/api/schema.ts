@@ -532,44 +532,34 @@ export interface components {
         };
         /** FusionScoreData */
         FusionScoreData: {
-            /** Split */
             split: string;
-            /**
-             * Variant
-             * @default reproduction
-             */
             variant: string;
-            /** Model Id */
             model_id: string;
-            /** Smiles */
+            model_family: string;
+            model_seed?: number | null;
             smiles: string;
-            /** Sequence Length */
             sequence_length: number;
-            /** P Inactive */
-            p_inactive: number;
-            /** P Active */
+            p_active_raw: number;
             p_active: number;
-            /** Predicted Label */
+            p_inactive: number;
             predicted_label: string;
-            /** Temperature */
-            temperature: number;
-            /** Marginal */
-            marginal: string;
-            /** Class Conditional */
-            class_conditional: string;
-            /** Marginal Included */
-            marginal_included: boolean[];
-            /** Class Conditional Included */
-            class_conditional_included: boolean[];
-            /** Marginal Quantile */
-            marginal_quantile: number;
-            /** Class Conditional Quantiles */
-            class_conditional_quantiles: number[];
-            /** Candidate Id */
+            conformal_set: string[];
+            conformal_set_text: string;
+            conformal_set_size: number;
+            calibration_alpha: number;
+            calibration_quantile: number;
+            platt_slope: number;
+            platt_intercept: number;
+            raw_logit?: number | null;
+            feature_count: number;
+            compound_embedding_dimension: number;
+            protein_embedding_dimension: number;
+            compound_encoder: string;
+            protein_encoder: string;
+            accession?: string | null;
+            device?: string | null;
             candidate_id?: string | null;
-            /** Pair Label */
             pair_label?: string | null;
-            /** Notes */
             notes?: string[];
         };
         /** FusionScoreRequest */
