@@ -147,7 +147,11 @@ Model Evidence metrics are recorded, reproducible benchmark results. They do not
 With the FastAPI and Next.js servers running, execute from the TrustDTI code root:
 
 ```powershell
+# Follow the automatic routing policy
 .\scripts\dev\demo_disease_workflow.ps1 -DiseaseId EFO_0022984 -DocumentBudget 5
+
+# For a confidently INACTIVE pair, explicitly retrieve counter-evidence anyway
+.\scripts\dev\demo_disease_workflow.ps1 -DiseaseId EFO_0022984 -DocumentBudget 5 -OverrideStop
 ```
 
-The script checks API health, loads the first page of disease-linked scoreable pairs, prompts for a candidate, calls the real Week 12 Fusion V1 random-split scorer, triggers the combined Europe PMC retrieval endpoint, and prints the saved Evidence Router URL. It runs actual local inference and makes actual Europe PMC requests; it is not a mock/demo fixture. The selected disease may return zero eligible pairs if none of its associated targets and available compound pairs have both local model inputs.
+The script checks API health, loads the first page of disease-linked scoreable pairs, prompts for a candidate, calls the real Week 12 Fusion V1 random-split scorer, triggers the combined Europe PMC retrieval endpoint, and prints the saved Evidence Router URL. Missing compound names are shown using the ChEMBL identifier or a shortened InChIKey, never as `nan`. The optional `-OverrideStop` flag preserves the model's STOP decision but explicitly requests counter-evidence and general-context literature searches. It runs actual local inference and makes actual Europe PMC requests; it is not a mock/demo fixture. The selected disease may return zero eligible pairs if none of its associated targets and available compound pairs have both local model inputs.
