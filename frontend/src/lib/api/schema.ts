@@ -654,6 +654,9 @@ export interface components {
             fusion: {
                 [key: string]: unknown;
             };
+            data_scale?: {
+                [key: string]: number | null;
+            };
             retrieval?: components["schemas"]["RetrievalPilotSummary"] | null;
             /** Baseline Splits */
             baseline_splits: string[];
