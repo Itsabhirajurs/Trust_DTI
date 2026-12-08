@@ -5,7 +5,8 @@ param(
     [ValidateRange(1, 200)]
     [int]$CandidateLimit = 20,
     [ValidateRange(0, 5)]
-    [int]$DocumentBudget = 5
+    [int]$DocumentBudget = 5,
+    [switch]$OverrideStop
 )
 
 $ErrorActionPreference = "Stop"
@@ -43,8 +44,12 @@ Write-Host ""
 Write-Host "Available candidate pairs:" -ForegroundColor Cyan
 for ($i = 0; $i -lt $pool.items.Count; $i++) {
     $item = $pool.items[$i]
-    $compound = if ($item.drug_name) { $item.drug_name } elseif ($item.chembl_id) { $item.chembl_id } else { $item.pik }
-    Write-Host ("[{0}] {1} -> {2} ({3}) | anchor {4} [{5}]" -f ($i + 1), $compound, $item.gene_symbol, $item.uniprot_accession, $item.anchor_score, $item.anchor_tier)
+    $drugName = [string]$item.drug_name
+    if ([string]::IsNullOrWhiteSpace($drugName) -or $drugName.Trim().ToLowerInvariant() -in @("nan", "none", "null", "<na>")) {
+        $drugName = if ($item.chembl_id) { [string]$item.chembl_id } else { "Compound " + ([string]$item.pik).Substring(0, [Math]::Min(14, ([string]$item.pik).Length)) }
+    }
+    $compoundKey = if ($item.chembl_id) { [string]$item.chembl_id } else { [string]$item.pik }
+    Write-Host ("[{0}] {1} [{2}] -> {3} ({4}) | anchor {5} [{6}]" -f ($i + 1), $drugName, $compoundKey, $item.gene_symbol, $item.uniprot_accession, $item.anchor_score, $item.anchor_tier)
 }
 
 $selection = Read-Host "Choose a candidate number (1-$($pool.items.Count))"
@@ -59,7 +64,11 @@ if ($selectedNumber -lt 1 -or $selectedNumber -gt $pool.items.Count) {
 $candidate = $pool.items[$selectedNumber - 1]
 $candidateId = [uri]::EscapeDataString([string]$candidate.candidate_id)
 Write-Host ""
-Write-Host "Selected: $($candidate.drug_name) -> $($candidate.gene_symbol)" -ForegroundColor Cyan
+$selectedDrug = [string]$candidate.drug_name
+if ([string]::IsNullOrWhiteSpace($selectedDrug) -or $selectedDrug.Trim().ToLowerInvariant() -in @("nan", "none", "null", "<na>")) {
+    $selectedDrug = if ($candidate.chembl_id) { [string]$candidate.chembl_id } else { "Compound " + ([string]$candidate.pik).Substring(0, [Math]::Min(14, ([string]$candidate.pik).Length)) }
+}
+Write-Host "Selected: $selectedDrug -> $($candidate.gene_symbol)" -ForegroundColor Cyan
 
 # Run actual saved Week 12 Fusion V1 inference for this candidate.
 $score = Invoke-RestMethod -Method Post -Uri "$ApiBaseUrl/api/diseases/$disease/candidates/$candidateId/score" -TimeoutSec 600
@@ -74,7 +83,14 @@ Write-Host ("Predicted label: {0}" -f $result.predicted_label)
 Write-Host ("Conformal set: {0}" -f $result.conformal_set_text)
 
 # Execute the combined deterministic route and make actual Europe PMC requests.
-$evidence = Invoke-RestMethod -Method Post -Uri "$ApiBaseUrl/api/diseases/$disease/candidates/$candidateId/evidence?budget=$DocumentBudget" -TimeoutSec 600
+$overrideQuery = if ($OverrideStop) { "&override_stop=true" } else { "" }
+if ($result.conformal_set_text -eq "INACTIVE" -and -not $OverrideStop) {
+    Write-Warning "The automatic router policy is STOP for this confident INACTIVE result. Europe PMC will not be queried. Rerun with -OverrideStop to explicitly search counter-evidence and general context."
+}
+if ($result.conformal_set_text -eq "INACTIVE" -and $OverrideStop) {
+    Write-Host "Manual STOP override requested: counter-evidence + general-context search only." -ForegroundColor Yellow
+}
+$evidence = Invoke-RestMethod -Method Post -Uri "$ApiBaseUrl/api/diseases/$disease/candidates/$candidateId/evidence?budget=$DocumentBudget$overrideQuery" -TimeoutSec 600
 $run = $evidence.data
 
 Write-Host ""
