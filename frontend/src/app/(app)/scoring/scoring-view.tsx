@@ -220,6 +220,12 @@ export function ScoringView({
               and model ID before comparing scores, and treat a wide or empty
               conformal set as a stop signal for confident claims.
             </p>
+            <p className="mt-2">
+              Network 1 has 1,905,586 measured pairs, but this checkpoint was trained
+              on a row-capped pilot: approximately 5,000 training, 1,000 calibration
+              and 2,000 test rows per split. The full-dataset Fusion V1 checkpoint
+              is not available; the dataset count is not the training count.
+            </p>
             {!provenance.agrees ? (
               <p className="mt-1 text-xs font-semibold text-amber">
                 Provenance mismatch: metrics report{" "}
