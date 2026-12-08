@@ -282,6 +282,8 @@ export type DiseaseEvidenceRun = {
     rationale: string;
     summary: string;
     tone: string;
+    manual_override?: boolean;
+    override_note?: string | null;
   };
   budget: {
     requested_cap: number;
