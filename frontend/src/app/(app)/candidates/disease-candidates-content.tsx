@@ -46,8 +46,6 @@ export function DiseaseCandidatesContent({ diseaseId, diseaseName }: Props) {
     setAllItems([]);
     setSelectedId("");
     setSearch("");
-    scoreMutation.reset();
-    evidenceMutation.reset();
   }, [diseaseId]);
 
   useEffect(() => {
