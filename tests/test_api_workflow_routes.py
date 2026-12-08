@@ -96,8 +96,9 @@ def test_evidence_annotation_endpoint_saves_human_label(monkeypatch):
     )
 
     response = client.post(
-        f"/api/evidence-runs/{'b' * 32}/annotations/PMID:123",
+        f"/api/evidence-runs/{'b' * 32}/annotations",
         json={
+            "record_id": "PMID:123",
             "direction_label": "CONTRADICT",
             "reviewer_note": "The publication reports no interaction.",
         },
