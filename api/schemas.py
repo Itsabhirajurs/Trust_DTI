@@ -307,6 +307,8 @@ class FusionScoreData(BaseModel):
     conformal_set_size: int
     marginal_conformal_set: list[str] | None = None
     marginal_conformal_set_text: str | None = None
+    marginal_quantile: float | None = None
+    class_conditional_quantiles: list[float] | None = None
     calibration_alpha: float
     calibration_quantile: float | None = None
     calibration_method: str = "Platt scaling"
