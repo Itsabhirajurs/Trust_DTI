@@ -160,11 +160,14 @@ export const api = {
 
   annotateEvidence: (
     runId: string,
-    recordId: string,
-    body: { direction_label: "SUPPORT" | "CONTRADICT" | "UNKNOWN"; reviewer_note: string },
+    body: {
+      record_id: string;
+      direction_label: "SUPPORT" | "CONTRADICT" | "UNKNOWN";
+      reviewer_note: string;
+    },
   ) =>
     request<EvidenceArticle>(
-      \`/api/evidence-runs/\${encodeURIComponent(runId)}/annotations/\${encodeURIComponent(recordId)}\`,
+      `/api/evidence-runs/${encodeURIComponent(runId)}/annotations`,
       { method: "POST", body: JSON.stringify(body) },
     ),
 
