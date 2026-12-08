@@ -263,9 +263,12 @@ class FusionStatusData(BaseModel):
     not_the_original_week12_checkpoint: bool | None = None
     alpha: float | None = None
     sample_caps: dict[str, int | None] = Field(default_factory=dict)
+    seed: int | None = None
     encoders: dict[str, Any] = Field(default_factory=dict)
+    architecture: dict[str, Any] = Field(default_factory=dict)
     splits: list[str] = Field(default_factory=list)
     splits_summary: dict[str, Any] = Field(default_factory=dict)
+    seed_variance: dict[str, Any] | None = None
     notes: list[str] = Field(default_factory=list)
 
 
