@@ -184,6 +184,18 @@ export function ScoringView({
     <div className="space-y-8">
       <ScoringHeader available={status.available} liveEnabled={liveEnabled} />
 
+      <Card className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <p className="text-sm font-semibold text-ink">Score a disease-linked candidate</p>
+          <p className="mt-1 text-xs leading-5 text-muted">
+            The stored-candidate selector on this page uses the historical Week 10 pilot. For the selected disease's eligible pairs, start in Disease Explorer and launch Fusion V1 from Candidate Triage.
+          </p>
+        </div>
+        <Button asChild variant="secondary">
+          <Link href="/disease">Open Disease Explorer</Link>
+        </Button>
+      </Card>
+
       <Alert
         tone="warning"
         title={
@@ -566,8 +578,7 @@ function PairFormCard({
               <h2 className="text-lg font-semibold text-ink">Pair input</h2>
             </div>
             <p className="mt-1 text-xs leading-5 text-muted">
-              Choose a split-specific model, then score a stored candidate or
-              a custom compound-protein pair.
+              Score a historical Week 10 candidate or enter a custom compound–protein pair. Disease-specific candidates are launched from Disease Explorer.
             </p>
           </div>
           <Badge tone="teal" size="sm" dot>
@@ -657,7 +668,7 @@ function PairFormCard({
             ) : (
               <>
                 <div className="space-y-1.5">
-                  <Label htmlFor="scoring-candidate">Candidate pair</Label>
+                  <Label htmlFor="scoring-candidate">Historical Week 10 candidate</Label>
                   <Select
                     value={candidateId ?? selectedCandidate?.candidate_id}
                     onValueChange={onCandidateChange}
@@ -681,8 +692,7 @@ function PairFormCard({
                     </SelectContent>
                   </Select>
                   <FieldHint id="scoring-candidate-hint">
-                    The candidate provides the compound SMILES and protein
-                    sequence. The observed DTI label stays hidden.
+                    This fixed pilot candidate provides its stored compound SMILES and protein sequence. The observed DTI label stays hidden. For disease-linked candidates, launch from Disease Explorer.
                   </FieldHint>
                 </div>
 
