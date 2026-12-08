@@ -64,6 +64,34 @@ def _anchor_thresholds() -> dict[str, float]:
     return derive_anchor_thresholds(numeric.tolist())
 
 
+@lru_cache(maxsize=1)
+def _available_model_inputs() -> tuple[frozenset[str], frozenset[str]]:
+    """Cache compound structure and human-sequence identifiers for scoreable pairs."""
+    if not data_access.COMPOUNDS.is_file() or not data_access.SEQUENCES.is_file():
+        raise HTTPException(
+            status_code=503,
+            detail={
+                "code": "artifact_missing",
+                "message": "Local compound structures or human protein sequences are unavailable.",
+                "details": {
+                    "compounds_available": data_access.COMPOUNDS.is_file(),
+                    "sequences_available": data_access.SEQUENCES.is_file(),
+                },
+            },
+        )
+    piks = frozenset(
+        pd.read_parquet(data_access.COMPOUNDS, columns=["parent_inchikey"])[
+            "parent_inchikey"
+        ].dropna().astype(str).str.strip()
+    )
+    accessions = frozenset(
+        pd.read_parquet(data_access.SEQUENCES, columns=["accession"])[
+            "accession"
+        ].dropna().astype(str).str.strip()
+    )
+    return piks, accessions
+
+
 @lru_cache(maxsize=32)
 def _candidate_frame(disease_id: str) -> pd.DataFrame:
     """Join one disease's curated targets to random-held-out DTI pair inputs."""
@@ -93,8 +121,10 @@ def _candidate_frame(disease_id: str) -> pd.DataFrame:
             },
         )
 
-    # The baseline artifact is used only to define a leakage-controlled pool
-    # of random-split held-out pairs. Its score/label is not shown as Fusion V1.
+    # The baseline artifact provides candidate pair keys from its random
+    # split prediction export. Its score/label is not shown as Fusion V1.
+    # Pair-level overlap with the separate Fusion V1 training subset has not
+    # yet been independently audited.
     predictions = pd.read_csv(
         PREDICTIONS_PATH,
         usecols=["pik", "accession"],
@@ -109,28 +139,7 @@ def _candidate_frame(disease_id: str) -> pd.DataFrame:
     # Retain only pairs that have both local model inputs: a standardised
     # compound SMILES and a mapped human UniProt sequence. This makes every
     # returned candidate genuinely scoreable by the local Fusion V1 service.
-    if not data_access.COMPOUNDS.is_file() or not data_access.SEQUENCES.is_file():
-        raise HTTPException(
-            status_code=503,
-            detail={
-                "code": "artifact_missing",
-                "message": "Local compound structures or human protein sequences are unavailable.",
-                "details": {
-                    "compounds_available": data_access.COMPOUNDS.is_file(),
-                    "sequences_available": data_access.SEQUENCES.is_file(),
-                },
-            },
-        )
-    available_piks = set(
-        pd.read_parquet(data_access.COMPOUNDS, columns=["parent_inchikey"])[
-            "parent_inchikey"
-        ].dropna().astype(str).str.strip()
-    )
-    available_accessions = set(
-        pd.read_parquet(data_access.SEQUENCES, columns=["accession"])[
-            "accession"
-        ].dropna().astype(str).str.strip()
-    )
+    available_piks, available_accessions = _available_model_inputs()
     predictions = predictions.loc[
         predictions["pik"].isin(available_piks)
         & predictions["accession"].isin(available_accessions)
