@@ -334,13 +334,17 @@ def _find_candidate(disease_id: str, candidate_id: str) -> pd.Series:
     return match.iloc[0]
 
 
-def _score_candidate(row: pd.Series, split: str = "random") -> dict[str, Any]:
+def _score_candidate(
+    row: pd.Series,
+    split: str = "random",
+    variant: str = "full",
+) -> dict[str, Any]:
     if split != "random":
         raise HTTPException(
             status_code=422,
             detail={
                 "code": "validation_error",
-                "message": "Disease-linked candidates currently come from the random held-out pool; use the random Fusion V1 checkpoint for a matched evaluation regime.",
+                "message": "Disease-linked candidates currently come from the random held-out pair pool; use the matching random-split Fusion checkpoint.",
             },
         )
     pik = str(row["pik"])
@@ -369,13 +373,18 @@ def _score_candidate(row: pd.Series, split: str = "random") -> dict[str, Any]:
         sequence=sequence,
         candidate_id=str(row["candidate_id"]),
         pair_label=label,
-        variant="reproduction",
+        variant=variant,
     )
 
 
-def score_disease_candidate(disease_id: str, candidate_id: str, split: str = "random") -> dict[str, Any]:
+def score_disease_candidate(
+    disease_id: str,
+    candidate_id: str,
+    split: str = "random",
+    variant: str = "full",
+) -> dict[str, Any]:
     row = _find_candidate(disease_id, candidate_id)
-    return _score_candidate(row, split=split)
+    return _score_candidate(row, split=split, variant=variant)
 
 
 def _atomic_json_write(path: Path, payload: dict[str, Any]) -> None:
@@ -423,6 +432,7 @@ def run_disease_candidate_retrieval(
     candidate_id: str,
     budget: int = MAX_RETRIEVAL_BUDGET,
     override_stop: bool = False,
+    variant: str = "full",
 ) -> dict[str, Any]:
     if budget < 0 or budget > MAX_RETRIEVAL_BUDGET:
         raise HTTPException(
@@ -434,7 +444,7 @@ def run_disease_candidate_retrieval(
         )
 
     row = _find_candidate(disease_id, candidate_id)
-    prediction = _score_candidate(row, split="random")
+    prediction = _score_candidate(row, split="random", variant=variant)
     conformal_set = str(prediction.get("conformal_set_text") or "EMPTY")
     anchor_tier = str(row.get("anchor_tier") or "NONE")
     route = services._route_payload(conformal_set, anchor_tier)
@@ -538,6 +548,7 @@ def run_disease_candidate_retrieval(
             "anchor_tier": anchor_tier,
         },
         "model_prediction": prediction,
+        "model_variant": variant,
         "routing": {
             **route,
             "manual_override": override_applied,
@@ -556,7 +567,7 @@ def run_disease_candidate_retrieval(
         "records": records,
         "failures": failures,
         "notes": [
-            "Live Europe PMC search was run for this disease-specific candidate using the actual Week 12 Fusion V1 prediction and the combined deterministic router.",
+            f"Live Europe PMC search was run using the actual {prediction.get('model_id', 'Fusion')} prediction and the combined deterministic router.",
             "Retrieved publications are UNANNOTATED. Search intent does not determine SUPPORT, CONTRADICT or UNKNOWN.",
             "A human reviewer must inspect the publication before applying an evidence-direction label.",
             *(
