@@ -8,7 +8,6 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 from typing import Any, Mapping
-from urllib.parse import quote
 
 import requests
 
@@ -26,33 +25,66 @@ def _quoted_term(value: Any) -> str:
     return f'"{text}"'
 
 
+def _drug_expression(candidate: Mapping[str, Any]) -> str:
+    """Build a searchable compound clause from ChEMBL preferred names/synonyms.
+
+    PubChem systematic titles and InChIKeys are poor TITLE_ABS search terms.
+    Prefer the locally curated ChEMBL search_terms list, then a useful display
+    name or ChEMBL identifier. This is query expansion, not evidence labelling.
+    """
+    values = candidate.get("search_terms") or []
+    if isinstance(values, str):
+        values = [values]
+    terms: list[str] = []
+    seen: set[str] = set()
+    for value in [*values, candidate.get("drug_name"), candidate.get("chembl_id")]:
+        text = str(value or "").strip()
+        if not text or text.lower() in seen:
+            continue
+        seen.add(text.lower())
+        terms.append(text)
+        if len(terms) >= 6:
+            break
+    if not terms:
+        raise ValueError(
+            "No searchable compound name or ChEMBL identifier is available; "
+            "an InChIKey-only query is not sent to TITLE_ABS."
+        )
+    quoted = [_quoted_term(term) for term in terms]
+    return quoted[0] if len(quoted) == 1 else "(" + " OR ".join(quoted) + ")"
+
+
 def build_europe_pmc_query(intent: str, candidate: Mapping[str, Any]) -> str:
     """Build a title/abstract query; query intent is not an evidence label."""
     intent = str(intent).strip().upper()
-    drug = _quoted_term(candidate.get("drug_name"))
     gene = _quoted_term(candidate.get("gene_symbol"))
 
-    if intent == "MECHANISTIC":
-        expression = (
-            f"{drug} AND {gene} AND "
-            '(bind* OR inhibit* OR agonist OR antagonist OR interact* OR target*)'
-        )
-    elif intent == "COUNTER":
-        expression = (
-            f"{drug} AND {gene} AND "
-            '(resistan* OR ineffective OR "no effect" OR '
-            '"failed to inhibit" OR "does not bind" OR "lack of activity")'
-        )
-    elif intent == "DISEASE_CONTEXT":
+    if intent == "DISEASE_CONTEXT":
         disease = _quoted_term(candidate.get("disease_name"))
         expression = f"{gene} AND {disease}"
-    elif intent == "GENERAL":
-        expression = f"{drug} AND {gene}"
     else:
+        drug = _drug_expression(candidate)
+        if intent == "MECHANISTIC":
+            expression = (
+                f"{drug} AND {gene} AND "
+                '(bind* OR inhibit* OR agonist OR antagonist OR interact* OR target*)'
+            )
+        elif intent == "COUNTER":
+            expression = (
+                f"{drug} AND {gene} AND "
+                '(resistan* OR ineffective OR "no effect" OR '
+                '"failed to inhibit" OR "does not bind" OR "lack of activity")'
+            )
+        elif intent == "GENERAL":
+            expression = f"{drug} AND {gene}"
+        else:
+            raise ValueError(
+                "intent must be MECHANISTIC, COUNTER, DISEASE_CONTEXT or GENERAL."
+            )
+    if intent not in {"MECHANISTIC", "COUNTER", "DISEASE_CONTEXT", "GENERAL"}:
         raise ValueError(
             "intent must be MECHANISTIC, COUNTER, DISEASE_CONTEXT or GENERAL."
         )
-
     return f"TITLE_ABS:({expression})"
 
 
