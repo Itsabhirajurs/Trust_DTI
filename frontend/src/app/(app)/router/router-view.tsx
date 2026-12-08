@@ -8,6 +8,7 @@ import {
   SlidersHorizontal,
 } from "lucide-react";
 
+import Link from "next/link";
 import { ApiErrorState, ApiLoadingState } from "@/components/api-states";
 import { RouterSimulator } from "@/components/router-simulator";
 import { Badge } from "@/components/ui/badge";
@@ -174,6 +175,20 @@ export function RouterView({
         />
       ) : null}
 
+      {!evidenceRun && !evidenceRunPending && !evidenceRunError ? (
+        <Card className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p className="text-sm font-semibold text-ink">No live evidence run selected</p>
+            <p className="mt-1 text-xs leading-5 text-muted">
+              This page's policy matrix and controls are a deterministic preview. To run the pipeline, choose a disease, select a disease-linked candidate, score it with Fusion V1, and retrieve Europe PMC publications.
+            </p>
+          </div>
+          <Button asChild>
+            <Link href="/disease">Start from Disease Explorer</Link>
+          </Button>
+        </Card>
+      ) : null}
+
       <ol className="grid gap-px overflow-hidden rounded-lg border border-border bg-border sm:grid-cols-2 xl:grid-cols-4">
         {flow.map((item) => (
           <li key={item.step} className="bg-surface p-4">
@@ -277,8 +292,8 @@ export function RouterView({
 
       <section className="space-y-3">
         <SectionHeader
-          title="Try the router"
-          description="Pick a prediction set and anchor tier to see the policy and how each strategy would split the document budget."
+          title="Policy simulator · preview"
+          description="Explore the deterministic routing rules and intent-budget calculation. This control does not retrieve publications; use the disease-linked workflow above to execute a real Europe PMC search."
           icon={<SlidersHorizontal />}
         />
         <RouterSimulator
