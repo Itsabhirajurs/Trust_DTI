@@ -6,7 +6,7 @@
 - Network 1 measured DTI, Network 2 curated disease associations, the frozen Week 10 candidate set, baseline metrics, and Week 12 evidence.
 - The preserved Week 12 ChemBERTa + ESM-2 Fusion V1 predictor, using the four original split-specific checkpoints and their scaler/calibration metadata.
 
-The dashboard reads existing local artifacts. It does not regenerate datasets, perform literature retrieval, or create a continuously updating graph. The original research data and model binaries remain on the workstation and are not committed.
+The dashboard reads existing local artifacts. The disease-aware workflow added on `feature/disease-aware-retrieval-pipeline` can select candidates for the active disease, run the preserved Week 12 Fusion V1 checkpoint, execute live Europe PMC searches, and save human evidence annotations locally. It does not regenerate the source datasets or create a continuously updating graph. The original research data and model binaries remain on the workstation and are not committed.
 
 ## Supported folder layouts
 
@@ -109,3 +109,34 @@ Full-dataset Fusion V1 is not available in this Week 12 artifact bundle; the API
 ## Data safety
 
 Do not commit `data/`, model `.pt` checkpoints, `.joblib` scalers, ChEMBL SQLite, credentials, raw retrieval records, private annotation sheets, or retrieval strategy keys. The integration code and tests can be committed; the data and model binaries remain local.
+
+
+## Disease-aware candidate → Fusion V1 → Europe PMC workflow
+
+The live research path is:
+
+1. In Disease Explorer, select a disease and choose **Review candidates for this disease**.
+2. The API joins all direct Open Targets associations for that disease to the random-split held-out pair-key artifact at `reports/model_baseline/baseline_predictions_random_morgan_family.csv`.
+3. Only pairs with a local standardised compound SMILES and a mapped human UniProt sequence are returned. The historical Week 10 nine-pair review sample remains separate and is available explicitly as `/candidates?pilot=week10`.
+4. Select a pair and run the **random** Week 12 Fusion V1 checkpoint. The candidate pool is based on random-split baseline pair keys; the baseline probability is not displayed as a Fusion prediction. Pair-level overlap between this pool and the separate Fusion V1 training subset has not yet been independently audited, so these live scores are exploratory prioritisation signals, not independent test estimates.
+5. Choose **Route prediction and search Europe PMC**. The API uses the actual Fusion V1 conformal set plus the selected disease-anchor tier to determine the fixed policy and allocate up to five search-result slots across mechanistic, counter-evidence, disease-context and general queries.
+6. Europe PMC queries use ChEMBL preferred names and searchable synonyms when available. Retrieved records are saved as `UNANNOTATED`. A person must open the publication and assign `SUPPORT`, `CONTRADICT` or `UNKNOWN`, with an optional reviewer note.
+7. The saved run is opened in Evidence Router at `/router?run_id=<run-id>`. Live records and reviewer annotations are stored under `outputs/live_retrieval/`, which is git-ignored and must remain local.
+
+New API endpoints:
+
+| Endpoint | Purpose |
+|---|---|
+| `GET /api/diseases/{disease_id}/candidates` | Disease-specific scoreable pair pool, with pagination |
+| `POST /api/diseases/{disease_id}/candidates/{candidate_id}/score` | Run actual Week 12 Fusion V1 inference |
+| `POST /api/diseases/{disease_id}/candidates/{candidate_id}/evidence` | Re-score, route and perform live Europe PMC retrieval |
+| `GET /api/evidence-runs/{run_id}` | Load a saved live evidence run |
+| `POST /api/evidence-runs/{run_id}/annotations/{record_id}` | Save a human evidence label and note |
+
+The router's policy matrix and simulator remain deterministic rule references. They are not themselves literature searches. The historical nine-candidate route table is shown only when explicitly requested with `/router?pilot=week10`.
+
+## Dataset size versus Fusion training size
+
+Network 1 contains 1,905,586 measured compound–protein pairs. That is the available research dataset size, **not** the number of examples used to train the preserved Week 12 Fusion V1 checkpoints. Each saved split checkpoint is a row-capped pilot (approximately 5,000 training rows, 1,000 calibration rows and 2,000 test rows). The four split checkpoints are separate models, not an ensemble. No full-dataset Fusion V1 checkpoint is present in this workspace; the UI must not describe the pilot as full-data training.
+
+Model Evidence metrics are recorded, reproducible benchmark results. They do not change when a user runs an individual live prediction. Live candidate predictions are produced by the Fusion Scoring API.
