@@ -193,7 +193,7 @@ export function ModelsView({
         <MetricCard
           label="Week 12 Fusion V1 random ROC-AUC"
           value={formatAuc(fullRandomRoc)}
-          note="5k pilot · one recorded run"
+          note="Week 12 row-capped pilot · one run"
           icon={Gauge}
           tone="purple"
         />
@@ -202,7 +202,7 @@ export function ModelsView({
           value={formatPercent(
             fullRandomAccuracy == null ? null : fullRandomAccuracy * 100,
           )}
-          note="5k pilot · held-out random test"
+          note="Pilot test sample · not full-data training"
           icon={FlaskConical}
           tone="blue"
         />
@@ -216,7 +216,7 @@ export function ModelsView({
         <MetricCard
           label="Week 12 temporal ROC-AUC"
           value={formatAuc(fullTemporalRoc)}
-          note="5k pilot · forward-time stress test"
+          note="Pilot temporal test · one run"
           icon={CalendarClock}
           tone="amber"
         />
@@ -234,6 +234,27 @@ export function ModelsView({
           {isFetching ? " · refreshing" : ""}
         </span>
       </div>
+
+      <section className="space-y-3" aria-label="Available research dataset scale">
+        <SectionHeader
+          title="Available research data vs. model training sample"
+          description="These are two different quantities: the network is large, while the preserved Week 12 Fusion V1 checkpoints were trained and evaluated on capped samples."
+          icon={<Database />}
+        />
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+          <MetricCard label="Network 1 measured pairs" value={formatCount(evidence.data_scale?.network1_measured_pairs)} note="Available measured assay records" icon={FlaskConical} tone="blue" />
+          <MetricCard label="Network 1 compounds" value={formatCount(evidence.data_scale?.network1_compounds)} note="Unique compounds in source network" icon={Layers} tone="blue" />
+          <MetricCard label="Network 1 proteins" value={formatCount(evidence.data_scale?.network1_proteins)} note="Human target universe" icon={Target} tone="blue" />
+          <MetricCard label="Network 2 associations" value={formatCount(evidence.data_scale?.network2_overall_direct_associations)} note="Open Targets overall-direct rows" icon={Database} tone="teal" />
+          <MetricCard label="Network 2 diseases" value={formatCount(evidence.data_scale?.network2_diseases)} note="Unique disease identifiers" icon={ShieldCheck} tone="teal" />
+        </div>
+        <Card className="p-4">
+          <p className="text-sm font-semibold text-ink">What the 5k pilot label means</p>
+          <p className="mt-1 text-xs leading-5 text-muted">
+            Network 1 contains 1,905,586 measured compound–protein pairs, but the preserved Fusion V1 checkpoint was not trained on all of them. Each split-specific model used approximately 5,000 training rows, 1,000 calibration rows and 2,000 test rows. The four splits are separate pilot checkpoints, not an ensemble. A full-dataset Fusion V1 model is not available in this workspace.
+          </p>
+        </Card>
+      </section>
 
       <div className="grid gap-4 xl:grid-cols-12">
         <div className="min-w-0 space-y-4 xl:col-span-8">
@@ -611,6 +632,8 @@ function FullDatasetSplitTable({ status }: { status: FusionStatusData }) {
         <TableHeader>
           <TableRow>
             <TableHead>Split</TableHead>
+            <TableHead className="text-right">Train rows</TableHead>
+            <TableHead className="text-right">Calibration rows</TableHead>
             <TableHead className="text-right">Test rows</TableHead>
             <TableHead className="text-right">Accuracy</TableHead>
             <TableHead className="text-right">Balanced acc.</TableHead>
@@ -630,6 +653,12 @@ function FullDatasetSplitTable({ status }: { status: FusionStatusData }) {
               <TableRow key={splitKey}>
                 <TableCell className="font-medium text-ink">
                   {splitLabel(splitKey)}
+                </TableCell>
+                <TableCell className="text-right tabular-nums">
+                  {formatCount(numberValue(counts, "train"))}
+                </TableCell>
+                <TableCell className="text-right tabular-nums">
+                  {formatCount(numberValue(counts, "calib"))}
                 </TableCell>
                 <TableCell className="text-right tabular-nums">
                   {formatCount(numberValue(counts, "test"))}
@@ -811,7 +840,7 @@ function ModelIdentityCard({
           </dd>
         </div>
         <div className="flex items-center justify-between gap-3">
-          <dt className="text-muted">Sample caps</dt>
+          <dt className="text-muted">Pilot caps (train / calibration / test)</dt>
           <dd className="text-right font-semibold tabular-nums text-ink">
             {formatCount(numberValue(caps, "train"))} /{" "}
             {formatCount(numberValue(caps, "calib"))} /{" "}
