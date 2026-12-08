@@ -81,7 +81,10 @@ def test_temperature_scaled_class_conditional_conformal_sets():
     assert inactive["conformal_set_text"] == "INACTIVE"
     assert inactive["marginal_conformal_set_text"] == "INACTIVE"
 
-    both = full.conformal_sets([0.50, 0.50], calibration)
+    both = full.conformal_sets([0.50, 0.50], {
+        "marginal": {"quantile": 0.60},
+        "mondrian": {"quantiles": [0.60, 0.60]},
+    })
     assert both["conformal_set_text"] == "INACTIVE|ACTIVE"
     assert both["marginal_conformal_set_text"] == "INACTIVE|ACTIVE"
 
