@@ -104,3 +104,20 @@ Install/confirm the fusion dependencies:
     .\.venv\Scripts\python.exe -m pip install -r requirements-fusion.txt
 
 Install a PyTorch CPU or CUDA build suitable for the workstation if the existing environment does not already have one. Full-model scoring may download the pinned encoder snapshots on first use.
+
+
+## Interpreting an individual empty Mondrian set
+
+The model reports both a marginal conformal set and a class-conditional Mondrian set. The router uses the Mondrian set. These can differ for an individual pair even when both methods achieve similar aggregate held-out coverage.
+
+For the seed-42 random split, the supplied calibration thresholds are:
+- Marginal quantile: 0.308886
+- Mondrian quantiles in `[INACTIVE, ACTIVE]` order: 0.364108, 0.248733
+
+For the GSK046–SMARCA4 demo result, the rounded active probability was 0.7495. Its ACTIVE nonconformity score is therefore approximately (1 - 0.7495 = 0.2505). This is below the marginal quantile (so the marginal set includes ACTIVE), but just above the ACTIVE Mondrian quantile (0.248733), so the class-conditional set excludes ACTIVE. The INACTIVE score is approximately 0.7495, which exceeds both its marginal and Mondrian thresholds. Consequently:
+
+- Marginal set: ACTIVE
+- Mondrian set: EMPTY
+- Router behaviour: abstain / LOW_PRIORITY
+
+This is consistent with the supplied conformal implementation. It is not a reason to replace the Mondrian set with the argmax label. The app and demo script display both sets and the class thresholds so this distinction remains visible. A higher argmax probability alone does not constitute conformal inclusion.
