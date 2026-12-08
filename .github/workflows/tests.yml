@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
     paths:
+      - "api/**"
+      - "src/data_access.py"
       - "src/model/**"
       - "src/network/**"
       - "src/retrieval/**"
