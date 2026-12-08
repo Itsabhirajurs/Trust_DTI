@@ -155,3 +155,47 @@ With the FastAPI and Next.js servers running, execute from the TrustDTI code roo
 ```
 
 The script checks API health, loads the first page of disease-linked scoreable pairs, prompts for a candidate, calls the real Week 12 Fusion V1 random-split scorer, triggers the combined Europe PMC retrieval endpoint, and prints the saved Evidence Router URL. Missing compound names are shown using the ChEMBL identifier or a shortened InChIKey, never as `nan`. The optional `-OverrideStop` flag preserves the model's STOP decision but explicitly requests counter-evidence and general-context literature searches. It runs actual local inference and makes actual Europe PMC requests; it is not a mock/demo fixture. The selected disease may return zero eligible pairs if none of its associated targets and available compound pairs have both local model inputs.
+
+## Full-scale Fusion V1.1 model import and runtime
+
+The supplied handover ZIP contains a primary seed-42 full-cohort model bundle. It is distinct from the Week 12 row-capped Fusion V1 checkpoint. The development branch includes a separate inference adapter; it does not overwrite the pilot predictor.
+
+### Install the local artifacts
+
+Run from the repository code root after pulling `feature/disease-aware-retrieval-pipeline`:
+
+```powershell
+.\scripts\dev\import_fusion_v1_full_package.ps1 -PackageZip "C:\path\to\fusion_v1_full_seed42_2026-12-09.zip"
+.\.venv\Scripts\python.exe -m pip install -r requirements-fusion.txt
+```
+
+The importer:
+- verifies all entries in the ZIP's SHA256SUMS file;
+- checks the primary model ID, artifact version and 704→256→2 architecture;
+- stages four split checkpoints, four StandardScaler joblib files, four calibration JSON files, four metrics JSON files, the manifest and the full-model seed-variance report;
+- swaps the staged package into `models/fusion_v1_full/` under the configured artifact root, retaining a backup if an earlier full model folder exists.
+
+Install a PyTorch CPU or CUDA build compatible with the local workstation if one is not already installed. The pinned ChemBERTa and ESM-2 model snapshots are fetched on first inference if they are not present in the Hugging Face cache.
+
+### Verify the model
+
+Restart FastAPI after import. Then run:
+
+```powershell
+Invoke-RestMethod "http://127.0.0.1:8000/api/fusion/status?variant=full"
+Invoke-RestMethod "http://127.0.0.1:8000/api/fusion/metrics/random?variant=full"
+```
+
+The status response must report `available: true`, model ID `fusion-v1-full-20261204T184537Z`, seed 42, four splits and no missing artifacts.
+
+Fusion Scoring defaults to V1.1 when the full package is installed. Select **Week 12 Fusion V1 · row-capped pilot** to run the original comparator. The app does not silently substitute one model for the other.
+
+Disease-linked Candidate Triage and its Europe PMC evidence endpoint use V1.1 by default. The Evidence Router records the model ID, split, probability and conformal set used for each literature run.
+
+### V1.1 calibration and result semantics
+
+The full model uses a two-logit head and temperature scaling, followed by marginal and Mondrian conformal prediction. It does not use the pilot's Platt slope/intercept. The displayed conformal set is the Mondrian class-conditional set; the saved marginal set is returned separately.
+
+Seed-42 temporal Mondrian coverage is approximately 70.02%, materially below the nominal 90% level. Do not describe temporal prediction sets as reliable 90% sets. The target-cold diagnostic also shows weaker protein-disjoint validation performance than the standard in-distribution validation. No external validation is included. See `docs/FUSION_V1_1_FULL_SCALE.md` for full metrics and seed variance.
+
+The supplied bundle contains five additional full-cohort seeds (1–5) and twenty pilot seeds. Only the primary seed-42 weights are installed by the importer; the five-seed full-model results are included in `seed_variance.json` and shown in Model Evidence. Extra seed checkpoints are retained in the original handover ZIP and are not required for V1.1 inference.
