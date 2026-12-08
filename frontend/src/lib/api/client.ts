@@ -138,6 +138,36 @@ export const api = {
 
   candidates: (params: { state?: string[]; tier?: string[] } = {}) =>
     request<CandidateListData>(`/api/candidates${queryString(params)}`),
+  diseaseCandidates: (diseaseId: string, params: { limit?: number; offset?: number } = {}) =>
+    request<DiseaseCandidateList>(
+      \`/api/diseases/\${encodeURIComponent(diseaseId)}/candidates\${queryString(params)}\`,
+    ),
+
+  scoreDiseaseCandidate: (diseaseId: string, candidateId: string) =>
+    request<FusionScoreData>(
+      \`/api/diseases/\${encodeURIComponent(diseaseId)}/candidates/\${encodeURIComponent(candidateId)}/score\`,
+      { method: "POST" },
+    ),
+
+  retrieveDiseaseEvidence: (diseaseId: string, candidateId: string, budget = 5) =>
+    request<DiseaseEvidenceRun>(
+      \`/api/diseases/\${encodeURIComponent(diseaseId)}/candidates/\${encodeURIComponent(candidateId)}/evidence\${queryString({ budget })}\`,
+      { method: "POST" },
+    ),
+
+  evidenceRun: (runId: string) =>
+    request<DiseaseEvidenceRun>(\`/api/evidence-runs/\${encodeURIComponent(runId)}\`),
+
+  annotateEvidence: (
+    runId: string,
+    recordId: string,
+    body: { direction_label: "SUPPORT" | "CONTRADICT" | "UNKNOWN"; reviewer_note: string },
+  ) =>
+    request<EvidenceArticle>(
+      \`/api/evidence-runs/\${encodeURIComponent(runId)}/annotations/\${encodeURIComponent(recordId)}\`,
+      { method: "POST", body: JSON.stringify(body) },
+    ),
+
 
   routerPolicy: () => request<RouterPolicyData>("/api/router/policy"),
 
@@ -178,4 +208,85 @@ export const api = {
       method: "POST",
       body: JSON.stringify(body),
     }),
+};
+
+
+export type DiseaseCandidate = {
+  candidate_id: string;
+  disease_id: string;
+  disease_name: string;
+  pik: string;
+  drug_name: string;
+  chembl_id: string;
+  uniprot_accession: string;
+  gene_symbol: string;
+  target_id: string;
+  target_biotype: string;
+  anchor_score: number | null;
+  evidence_count: number;
+  current_novelty: number | null;
+  anchor_tier: string;
+  source_split: string;
+};
+
+export type DiseaseCandidateList = {
+  disease: { disease_id: string; name: string; code: string };
+  total_pairs: number;
+  total_proteins: number;
+  returned: number;
+  limit: number;
+  offset: number;
+  source_partition: string;
+  items: DiseaseCandidate[];
+  notes: string[];
+};
+
+export type EvidenceArticle = {
+  record_id: string;
+  title?: string | null;
+  author_string?: string | null;
+  journal?: string | null;
+  publication_year?: string | null;
+  abstract?: string | null;
+  source_url: string;
+  retrieval_intents: string[];
+  annotation_status: string;
+  direction_label?: "SUPPORT" | "CONTRADICT" | "UNKNOWN" | null;
+  reviewer_note?: string | null;
+};
+
+export type DiseaseEvidenceRun = {
+  run_id: string;
+  created_at_utc: string;
+  candidate: {
+    candidate_id: string;
+    disease_id: string;
+    disease_name: string;
+    drug_name: string;
+    pik: string;
+    gene_symbol: string;
+    uniprot_accession: string;
+    anchor_score: number | null;
+    anchor_tier: string;
+  };
+  model_prediction: FusionScoreData;
+  routing: {
+    conformal_set: string;
+    state: string;
+    anchor_tier: string;
+    policy: string;
+    rationale: string;
+    summary: string;
+    tone: string;
+  };
+  budget: {
+    requested_cap: number;
+    strategy: string;
+    intent_allocations: Record<string, number>;
+    queries_run: number;
+    documents_returned: number;
+  };
+  records: EvidenceArticle[];
+  failures: { intent: string; query?: string | null; error_type: string; error: string }[];
+  notes: string[];
 };
