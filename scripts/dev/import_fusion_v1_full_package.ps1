@@ -121,7 +121,7 @@ try {
     $stageRoot = Join-Path $modelsRoot (".fusion_v1_full_staging_" + [guid]::NewGuid().ToString("N"))
     New-Item -ItemType Directory -Path $stageRoot -Force | Out-Null
 
-    Copy-Item -LiteralPath (Join-Path $sourceModel "*") -Destination $stageRoot -Recurse -Force
+    Get-ChildItem -LiteralPath $sourceModel -Force | Copy-Item -Destination $stageRoot -Recurse -Force
     Copy-Item -LiteralPath $sourceSeedReport -Destination (Join-Path $stageRoot "seed_variance.json") -Force
 
     foreach ($name in $requiredNames) {
