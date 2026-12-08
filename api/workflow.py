@@ -161,7 +161,8 @@ def _candidate_frame(disease_id: str) -> pd.DataFrame:
     ]
 
     names = data_access.attach_compound_names(
-        merged[["pik"]].drop_duplicates().reset_index(drop=True)
+        merged[["pik"]].drop_duplicates().reset_index(drop=True),
+        max_compounds=5000,
     )
     merged = merged.merge(
         names[["pik", "compound_name", "compound_chembl_id", "display_name"]],
@@ -282,7 +283,7 @@ def list_disease_candidates(disease_id: str, limit: int = 100, offset: int = 0) 
             "Only pairs with a local standardised compound SMILES and a mapped human protein sequence are returned.",
             "The historical nine-pair Week 10 retrieval pilot is a separate fixed review sample and is not used as this disease-specific pool.",
             "Fusion V1 is run on demand for the selected pair. No classical-baseline probability is presented as a Fusion V1 prediction.",
-            "The source pair pool is random-split baseline held-out data; pair-level overlap with the separate Fusion V1 training subset has not been independently audited.",
+            "The source pair pool is the random-split baseline prediction artifact. Pair-level overlap with the separate Fusion V1 training subset has not been independently audited; live Fusion scores are exploratory predictions, not independent test estimates.",
             "Observed Network 1 assay labels are not exposed in this label-blind candidate review.",
         ],
     }
@@ -411,8 +412,10 @@ def run_disease_candidate_retrieval(
     route = services._route_payload(conformal_set, anchor_tier)
 
     allocation_set = (
-        "ACTIVE|INACTIVE"
-        if conformal_set in {"UNCERTAIN", "EMPTY", ""}
+        "EMPTY"
+        if conformal_set == "EMPTY"
+        else "ACTIVE|INACTIVE"
+        if conformal_set in {"UNCERTAIN", ""}
         else conformal_set
     )
     allocations = allocate_intent_budget(
