@@ -1084,6 +1084,8 @@ def _full_fusion_score(
         "conformal_set_size": len(result["conformal_set"]),
         "marginal_conformal_set": result["marginal_conformal_set"],
         "marginal_conformal_set_text": result["marginal_conformal_set_text"],
+        "marginal_quantile": result["marginal_quantile"],
+        "class_conditional_quantiles": result["class_conditional_quantiles"],
         "calibration_alpha": result["calibration_alpha"],
         "calibration_quantile": None,
         "platt_slope": None,
