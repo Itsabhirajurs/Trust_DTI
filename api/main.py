@@ -345,7 +345,7 @@ def create_app() -> FastAPI:
     ):
         data = services.fusion_status(variant=variant)
         source = (
-            "Full-dataset Fusion V1 checkpoint bundle (not present)"
+            "models/fusion_v1_full manifest, four split heads, scalers and calibration"
             if data.get("variant") == "full"
             else "models/fusion_v1/artifact_manifest.json"
         )
@@ -375,7 +375,7 @@ def create_app() -> FastAPI:
             payload.split, payload.candidate_id, variant=payload.variant
         )
         folder = "fusion_v1_full" if payload.variant == "full" else "fusion_v1_reproduction"
-        return Envelope(data=data, meta=_meta(request, f"local Week 12 Fusion V1 scorer + Week 10 candidate inputs"))
+        return Envelope(data=data, meta=_meta(request, f"local {payload.variant} Fusion scorer + Week 10 candidate inputs"))
 
     application.include_router(router)
 
