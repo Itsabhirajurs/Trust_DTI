@@ -641,7 +641,11 @@ def router_simulate(conformal_set: str, anchor_tier: str, budget: int) -> dict:
             },
         )
     payload = _route_payload(set_norm, tier_norm)
-    strategy_set = "ACTIVE|INACTIVE" if set_norm in {"UNCERTAIN", "EMPTY"} else set_norm
+    strategy_set = (
+        "EMPTY" if set_norm == "EMPTY"
+        else "ACTIVE|INACTIVE" if set_norm == "UNCERTAIN"
+        else set_norm
+    )
     allocations = []
     for strategy in STRATEGIES:
         counts = allocate_intent_budget(strategy, strategy_set, tier_norm, budget)
