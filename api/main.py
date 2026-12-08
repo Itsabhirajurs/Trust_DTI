@@ -248,11 +248,17 @@ def create_app() -> FastAPI:
         request: Request,
         disease_id: Annotated[str, Path(min_length=1, max_length=64)],
         candidate_id: Annotated[str, Path(min_length=1, max_length=64)],
+        variant: Annotated[str, Query(max_length=32)] = "full",
     ):
-        data = workflow.score_disease_candidate(disease_id, candidate_id, split="random")
+        data = workflow.score_disease_candidate(
+            disease_id,
+            candidate_id,
+            split="random",
+            variant=variant,
+        )
         return Envelope(
             data=data,
-            meta=_meta(request, "Week 12 Fusion V1 random-split checkpoint + local SMILES/UniProt sequence"),
+            meta=_meta(request, f"{variant} Fusion checkpoint + local SMILES/UniProt sequence"),
         )
 
     @router.post(
@@ -266,16 +272,18 @@ def create_app() -> FastAPI:
         candidate_id: Annotated[str, Path(min_length=1, max_length=64)],
         budget: Annotated[int, Query(ge=0, le=5)] = 5,
         override_stop: Annotated[bool, Query()] = False,
+        variant: Annotated[str, Query(max_length=32)] = "full",
     ):
         data = workflow.run_disease_candidate_retrieval(
             disease_id,
             candidate_id,
             budget=budget,
             override_stop=override_stop,
+            variant=variant,
         )
         return Envelope(
             data=data,
-            meta=_meta(request, "live Europe PMC REST search + Week 12 Fusion V1 + deterministic combined router"),
+            meta=_meta(request, f"live Europe PMC REST search + {variant} Fusion checkpoint + deterministic combined router"),
         )
 
     @router.get(
@@ -351,7 +359,7 @@ def create_app() -> FastAPI:
     ):
         data = services.fusion_metrics(split, variant=variant)
         folder = "fusion_v1_full" if str(variant).strip().lower() == "full" else "fusion_v1_reproduction"
-        return Envelope(data=data, meta=_meta(request, f"models/fusion_v1/calibration.json + training_summary.json ({split})"))
+        return Envelope(data=data, meta=_meta(request, f"models/{'fusion_v1_full' if str(variant).strip().lower() == 'full' else 'fusion_v1'}/split metrics and calibration ({split})"))
 
     @router.post("/fusion/score", response_model=Envelope[FusionScoreData], tags=["fusion"])
     def fusion_score(request: Request, payload: Annotated[FusionScoreRequest, Body()]):
@@ -359,7 +367,7 @@ def create_app() -> FastAPI:
             payload.split, payload.smiles, payload.sequence, variant=payload.variant
         )
         folder = "fusion_v1_full" if payload.variant == "full" else "fusion_v1_reproduction"
-        return Envelope(data=data, meta=_meta(request, f"local Week 12 Fusion V1 scorer"))
+        return Envelope(data=data, meta=_meta(request, f"local {payload.variant} Fusion scorer"))
 
     @router.post("/fusion/score-candidate", response_model=Envelope[FusionScoreData], tags=["fusion"])
     def fusion_score_candidate(request: Request, payload: Annotated[FusionScoreCandidateRequest, Body()]):
