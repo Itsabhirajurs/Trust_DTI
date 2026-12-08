@@ -43,7 +43,7 @@ export function EvidenceRunPanel({ run, onAnnotate, isAnnotating }: Props) {
         <Card className="border-amber/40 bg-amber-soft/30 p-4">
           <p className="text-sm font-semibold text-ink">Manual STOP override applied</p>
           <p className="mt-1 text-xs leading-5 text-muted">
-            The model's prediction and automatic STOP policy were preserved. The reviewer explicitly requested a limited search for counter-evidence and general context.
+            The model&apos;s prediction and automatic STOP policy were preserved. The reviewer explicitly requested a limited search for counter-evidence and general context.
           </p>
         </Card>
       ) : null}
