@@ -41,11 +41,11 @@ describe("fusion scoring formatting", () => {
       split: "temporal",
       candidateId: "candidate-1",
     });
-    const pilotVariant = scoringKey({
+    const otherVariant = scoringKey({
       mode: "candidate",
       split: "random",
       candidateId: "candidate-1",
-      variant: "reproduction",
+      variant: "full",
     });
     const custom = scoringKey({
       mode: "custom",
@@ -62,7 +62,7 @@ describe("fusion scoring formatting", () => {
 
     expect(candidate).toBe(sameCandidate);
     expect(candidate).not.toBe(otherSplit);
-    expect(candidate).not.toBe(pilotVariant);
+    expect(candidate).not.toBe(otherVariant);
     expect(candidate).not.toBe(custom);
     expect(custom).toBe(sameCustom);
   });
