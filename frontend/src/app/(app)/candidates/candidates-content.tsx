@@ -61,7 +61,7 @@ export function CandidatesContent() {
         <Card className="space-y-3 p-5">
           <h2 className="text-base font-semibold text-ink">Start with a disease</h2>
           <p className="text-sm leading-6 text-muted">
-            Candidate Triage is disease-aware. Select a disease first, then use its “Review candidates for this disease” action to load eligible compound–protein pairs. The historical nine-pair Week 10 pilot is kept separately so it does not get mistaken for the selected disease's candidate list.
+            Candidate Triage is disease-aware. Select a disease first, then use its “Review candidates for this disease” action to load eligible compound–protein pairs. The historical nine-pair Week 10 pilot is kept separately so it does not get mistaken for the selected disease&apos;s candidate list.
           </p>
           <div className="flex flex-wrap gap-2">
             <Button asChild>
