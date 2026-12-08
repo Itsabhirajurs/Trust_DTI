@@ -276,6 +276,7 @@ def attach_compound_names(
         return frame.assign(
             compound_name=[],
             compound_chembl_id=[],
+            search_terms=[],
             display_name=[],
         )
     working = frame.copy()
@@ -286,7 +287,7 @@ def attach_compound_names(
         .head(max_compounds)
         .tolist()
     )
-    identity_by_pik: dict[str, tuple[str, str]] = {}
+    identity_by_pik: dict[str, tuple[str, str, list[str]]] = {}
     try:
         identity = load_drug_identity(
             config.CHEMBL_DB,
@@ -302,15 +303,19 @@ def attach_compound_names(
             identity_by_pik[str(row.pik)] = (
                 name,
                 str(row.chembl_id or "").strip(),
+                [str(term).strip() for term in terms if str(term).strip()],
             )
     except Exception:
         identity_by_pik = {}
 
     working["compound_name"] = working["pik"].map(
-        lambda pik: identity_by_pik.get(str(pik), ("", ""))[0]
+        lambda pik: identity_by_pik.get(str(pik), ("", "", []))[0]
     )
     working["compound_chembl_id"] = working["pik"].map(
-        lambda pik: identity_by_pik.get(str(pik), ("", ""))[1]
+        lambda pik: identity_by_pik.get(str(pik), ("", "", []))[1]
+    )
+    working["search_terms"] = working["pik"].map(
+        lambda pik: identity_by_pik.get(str(pik), ("", "", []))[2]
     )
     working["display_name"] = working.apply(
         lambda row: (
