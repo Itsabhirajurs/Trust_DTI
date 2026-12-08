@@ -7,8 +7,6 @@ import {
   type FusionScoreCandidateRequest,
   type FusionScoreRequest,
   type FusionVariant,
-  type DiseaseEvidenceRun,
-  type DiseaseCandidateList,
 } from "./client";
 
 export const queryKeys = {
