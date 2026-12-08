@@ -2,3 +2,8 @@
 # Select the right CPU/CUDA PyTorch wheel for your machine if necessary.
 torch>=2.6
 transformers==5.26.0
+
+numpy==2.5.3
+scikit-learn==1.9.1
+joblib==1.6.0
+rdkit==2026.3.6
