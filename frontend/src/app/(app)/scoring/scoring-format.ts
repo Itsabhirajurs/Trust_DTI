@@ -10,14 +10,15 @@ export type Candidate = CandidateListData["items"][number];
 
 export type ScoringMode = "candidate" | "custom";
 
-export const DEFAULT_SCORING_VARIANT: FusionVariant = "reproduction";
+export const DEFAULT_SCORING_VARIANT: FusionVariant = "full";
 
 export const scoringVariants = [
+  { key: "full", label: "Fusion V1.1 · full-cohort seed 42" },
   { key: "reproduction", label: "Week 12 Fusion V1 · row-capped pilot" },
 ] as const;
 
 export function isFusionVariant(value: string): value is FusionVariant {
-  return value === "reproduction";
+  return value === "full" || value === "reproduction";
 }
 
 export function scoringVariantLabel(variant: string): string {
