@@ -539,17 +539,22 @@ export interface components {
             model_seed?: number | null;
             smiles: string;
             sequence_length: number;
-            p_active_raw: number;
+            p_active_raw?: number | null;
             p_active: number;
             p_inactive: number;
             predicted_label: string;
             conformal_set: string[];
             conformal_set_text: string;
             conformal_set_size: number;
+            marginal_conformal_set?: string[] | null;
+            marginal_conformal_set_text?: string | null;
             calibration_alpha: number;
-            calibration_quantile: number;
-            platt_slope: number;
-            platt_intercept: number;
+            calibration_quantile?: number | null;
+            calibration_method?: string;
+            temperature?: number | null;
+            platt_slope?: number | null;
+            platt_intercept?: number | null;
+            raw_logits?: number[] | null;
             raw_logit?: number | null;
             feature_count: number;
             compound_embedding_dimension: number;
@@ -608,8 +613,14 @@ export interface components {
             sample_caps?: {
                 [key: string]: number | null;
             };
+            /** Seed */
+            seed?: number | null;
             /** Encoders */
             encoders?: {
+                [key: string]: unknown;
+            };
+            /** Architecture */
+            architecture?: {
                 [key: string]: unknown;
             };
             /** Splits */
@@ -618,6 +629,10 @@ export interface components {
             splits_summary?: {
                 [key: string]: unknown;
             };
+            /** Seed Variance */
+            seed_variance?: {
+                [key: string]: unknown;
+            } | null;
             /** Notes */
             notes?: string[];
         };
