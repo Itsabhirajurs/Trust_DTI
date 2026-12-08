@@ -24,7 +24,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from api import API_VERSION, services
+from api import API_VERSION, services, workflow
 from api.schemas import (
     ApiErrorBody,
     ApiMeta,
@@ -34,6 +34,7 @@ from api.schemas import (
     DiseaseSearchData,
     Envelope,
     ErrorEnvelope,
+    EvidenceAnnotationRequest,
     FusionMetricsData,
     FusionScoreCandidateRequest,
     FusionScoreData,
@@ -86,9 +87,10 @@ def create_app() -> FastAPI:
         title="TrustDTI local API",
         version=API_VERSION,
         description=(
-            "Read-only local API for the TrustDTI research dashboard. It serves "
-            "existing processed artifacts; it does not run retrieval, open sealed "
-            "cases or read blinded annotation sheets."
+            "Local TrustDTI research API. It serves curated local artifacts, runs "
+            "the preserved Week 12 Fusion V1 scorer, performs disease-aware Europe PMC "
+            "retrieval, and stores human evidence annotations locally. It does not "
+            "read sealed cases or blinded annotation sheets."
         ),
         docs_url="/docs",
         redoc_url="/redoc",
@@ -219,6 +221,84 @@ def create_app() -> FastAPI:
             data=data,
             meta=_meta(request, "data/processed/week10_candidates.csv"),
         )
+
+    @router.get(
+        "/diseases/{disease_id}/candidates",
+        response_model=Envelope[dict],
+        tags=["disease-candidates"],
+    )
+    def disease_candidates(
+        request: Request,
+        disease_id: Annotated[str, Path(min_length=1, max_length=64)],
+        limit: Annotated[int, Query(ge=1, le=200)] = 100,
+        offset: Annotated[int, Query(ge=0)] = 0,
+    ):
+        data = workflow.list_disease_candidates(disease_id, limit=limit, offset=offset)
+        return Envelope(
+            data=data,
+            meta=_meta(request, "random-split held-out pair predictions + Open Targets disease associations"),
+        )
+
+    @router.post(
+        "/diseases/{disease_id}/candidates/{candidate_id}/score",
+        response_model=Envelope[dict],
+        tags=["disease-candidates"],
+    )
+    def score_disease_candidate(
+        request: Request,
+        disease_id: Annotated[str, Path(min_length=1, max_length=64)],
+        candidate_id: Annotated[str, Path(min_length=1, max_length=64)],
+    ):
+        data = workflow.score_disease_candidate(disease_id, candidate_id, split="random")
+        return Envelope(
+            data=data,
+            meta=_meta(request, "Week 12 Fusion V1 random-split checkpoint + local SMILES/UniProt sequence"),
+        )
+
+    @router.post(
+        "/diseases/{disease_id}/candidates/{candidate_id}/evidence",
+        response_model=Envelope[dict],
+        tags=["evidence-retrieval"],
+    )
+    def retrieve_disease_candidate_evidence(
+        request: Request,
+        disease_id: Annotated[str, Path(min_length=1, max_length=64)],
+        candidate_id: Annotated[str, Path(min_length=1, max_length=64)],
+        budget: Annotated[int, Query(ge=0, le=5)] = 5,
+    ):
+        data = workflow.run_disease_candidate_retrieval(disease_id, candidate_id, budget=budget)
+        return Envelope(
+            data=data,
+            meta=_meta(request, "live Europe PMC REST search + Week 12 Fusion V1 + deterministic combined router"),
+        )
+
+    @router.get(
+        "/evidence-runs/{run_id}",
+        response_model=Envelope[dict],
+        tags=["evidence-retrieval"],
+    )
+    def evidence_run(request: Request, run_id: Annotated[str, Path(min_length=32, max_length=32)]):
+        data = workflow.get_evidence_run(run_id)
+        return Envelope(data=data, meta=_meta(request, "local saved Europe PMC evidence run"))
+
+    @router.post(
+        "/evidence-runs/{run_id}/annotations/{record_id}",
+        response_model=Envelope[dict],
+        tags=["evidence-review"],
+    )
+    def annotate_evidence(
+        request: Request,
+        run_id: Annotated[str, Path(min_length=32, max_length=32)],
+        record_id: Annotated[str, Path(min_length=1, max_length=128)],
+        payload: Annotated[EvidenceAnnotationRequest, Body()],
+    ):
+        data = workflow.annotate_evidence_record(
+            run_id,
+            record_id,
+            payload.direction_label,
+            payload.reviewer_note,
+        )
+        return Envelope(data=data, meta=_meta(request, "human evidence annotation stored in local research workspace"))
 
     @router.get("/router/policy", response_model=Envelope[RouterPolicyData], tags=["router"])
     def router_policy(request: Request):
