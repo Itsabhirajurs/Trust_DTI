@@ -152,8 +152,8 @@ export function useDiseaseCandidateScore() {
 
 export function useRetrieveDiseaseEvidence() {
   return useMutation({
-    mutationFn: ({ diseaseId, candidateId, budget }: { diseaseId: string; candidateId: string; budget?: number }) =>
-      api.retrieveDiseaseEvidence(diseaseId, candidateId, budget),
+    mutationFn: ({ diseaseId, candidateId, budget, overrideStop }: { diseaseId: string; candidateId: string; budget?: number; overrideStop?: boolean }) =>
+      api.retrieveDiseaseEvidence(diseaseId, candidateId, budget, overrideStop),
   });
 }
 
