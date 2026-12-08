@@ -310,8 +310,8 @@ export function ScoringView({
             }
             note={
               variant === "full"
-                ? "Week 12 row-capped pilot split"
-                : "Local row-capped test split"
+                ? "Full-cohort held-out test partition"
+                : "Week 12 row-capped pilot test split"
             }
             icon={Gauge}
             tone="purple"
@@ -330,7 +330,7 @@ export function ScoringView({
             tone="blue"
           />
           <MetricCard
-            label={variant === "full" ? "Empirical marginal coverage" : "Empirical marginal coverage"}
+            label="Empirical marginal coverage"
             value={
               metricsPending
                 ? "Loading"
