@@ -696,6 +696,8 @@ def model_evidence() -> dict:
         raise HTTPException(status_code=503, detail={"code": "artifact_missing", "message": "Week 12 execution evidence is missing.", "details": {"artifact": "week12_execution_evidence"}})
     fusion = evidence.get("fusion_v1") or {}
     retrieval = evidence.get("retrieval_pilot") or {}
+    network1 = evidence.get("network1") or {}
+    network2 = evidence.get("network2") or {}
     split_data = fusion.get("splits") or {}
     coverage = fusion.get("empirical_coverage_percent") or {}
     splits = [
@@ -725,6 +727,13 @@ def model_evidence() -> dict:
         "reporting_date": _text(evidence.get("reporting_date")) or None,
         "splits": splits,
         "fusion": _strip_paths(fusion),
+        "data_scale": {
+            "network1_measured_pairs": _int(network1.get("rows")),
+            "network1_compounds": _int(network1.get("compounds")),
+            "network1_proteins": _int(network1.get("proteins")),
+            "network2_overall_direct_associations": _int(network2.get("overall_direct_rows")),
+            "network2_diseases": _int(network2.get("disease_ids")),
+        },
         "retrieval": pilot,
         "baseline_splits": list(SPLITS),
         "notes": [
