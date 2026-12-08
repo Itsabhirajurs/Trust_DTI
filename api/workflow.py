@@ -34,6 +34,20 @@ MAX_RETRIEVAL_BUDGET = 5
 VALID_ANNOTATIONS = {"SUPPORT", "CONTRADICT", "UNKNOWN"}
 
 
+
+def _safe_text(value: Any, fallback: str = "") -> str:
+    """Convert optional pandas scalar values to display/query strings safely."""
+    if value is None:
+        return fallback
+    try:
+        if pd.isna(value):
+            return fallback
+    except (TypeError, ValueError):
+        pass
+    text = str(value).strip()
+    return text if text else fallback
+
+
 def _candidate_id(disease_id: str, pik: str, accession: str) -> str:
     payload = f"{disease_id}|{pik}|{accession}".encode("utf-8")
     return hashlib.sha256(payload).hexdigest()[:20]
@@ -174,16 +188,15 @@ def _candidate_frame(disease_id: str) -> pd.DataFrame:
         _candidate_id(disease_id, str(row.pik), str(row.uniprot_accession))
         for row in merged.itertuples(index=False)
     ]
+    # Keep the literature query terms separate from the UI fallback. A
+    # synthetic "compound <InChIKey>" string is not a searchable paper term.
     merged["drug_name"] = merged["compound_name"].fillna("").astype(str).str.strip()
-    missing_name = merged["drug_name"].eq("")
-    merged.loc[missing_name, "drug_name"] = (
-        merged.loc[missing_name, "compound_chembl_id"].fillna("").astype(str)
-    )
-    missing_name = merged["drug_name"].eq("")
-    merged.loc[missing_name, "drug_name"] = merged.loc[missing_name, "pik"].map(
-        lambda value: f"compound {str(value)[:14]}"
-    )
     merged["chembl_id"] = merged["compound_chembl_id"].fillna("").astype(str)
+    missing_name = merged["drug_name"].eq("")
+    merged.loc[missing_name, "drug_name"] = merged.loc[missing_name, "chembl_id"]
+    merged["search_terms"] = merged["search_terms"].apply(
+        lambda value: value if isinstance(value, list) else []
+    )
     merged = merged.sort_values(
         ["associationScore", "evidenceCount", "approved_gene_symbol", "pik"],
         ascending=[False, False, True, True],
@@ -226,8 +239,8 @@ def list_disease_candidates(disease_id: str, limit: int = 100, offset: int = 0) 
         return {
             "disease": {
                 "disease_id": disease_id,
-                "name": str(disease.get("disease_name") or disease_id),
-                "code": str(disease.get("disease_code") or ""),
+                "name": _safe_text(disease.get("disease_name"), disease_id),
+                "code": _safe_text(disease.get("disease_code")),
             },
             "total_pairs": 0,
             "total_proteins": 0,
@@ -249,14 +262,15 @@ def list_disease_candidates(disease_id: str, limit: int = 100, offset: int = 0) 
             {
                 "candidate_id": str(row.candidate_id),
                 "disease_id": disease_id,
-                "disease_name": str(row.disease_name),
+                "disease_name": _safe_text(row.disease_name, disease_id),
                 "pik": str(row.pik),
-                "drug_name": str(row.drug_name),
-                "chembl_id": str(row.chembl_id),
+                "drug_name": _safe_text(row.drug_name),
+                "search_terms": row.search_terms if isinstance(row.search_terms, list) else [],
+                "chembl_id": _safe_text(row.chembl_id),
                 "uniprot_accession": str(row.uniprot_accession),
-                "gene_symbol": str(row.approved_gene_symbol or ""),
-                "target_id": str(row.targetId or ""),
-                "target_biotype": str(row.target_biotype or ""),
+                "gene_symbol": _safe_text(row.approved_gene_symbol),
+                "target_id": _safe_text(row.targetId),
+                "target_biotype": _safe_text(row.target_biotype),
                 "anchor_score": float(row.associationScore) if pd.notna(row.associationScore) else None,
                 "evidence_count": int(row.evidenceCount) if pd.notna(row.evidenceCount) else 0,
                 "current_novelty": float(row.currentNovelty) if pd.notna(row.currentNovelty) else None,
@@ -268,8 +282,8 @@ def list_disease_candidates(disease_id: str, limit: int = 100, offset: int = 0) 
     return {
         "disease": {
             "disease_id": disease_id,
-            "name": str(disease.get("disease_name") or disease_id),
-            "code": str(disease.get("disease_code") or ""),
+            "name": _safe_text(disease.get("disease_name"), disease_id),
+            "code": _safe_text(disease.get("disease_code")),
         },
         "total_pairs": int(len(frame)),
         "total_proteins": int(frame["uniprot_accession"].nunique()),
@@ -430,9 +444,11 @@ def run_disease_candidate_retrieval(
     candidate = {
         "candidate_id": candidate_id,
         "disease_id": disease_id,
-        "drug_name": str(row.get("drug_name") or row["pik"]),
-        "gene_symbol": str(row.get("approved_gene_symbol") or row["uniprot_accession"]),
-        "disease_name": str(row.get("disease_name") or disease_id),
+        "drug_name": _safe_text(row.get("drug_name")),
+        "search_terms": row.get("search_terms") if isinstance(row.get("search_terms"), list) else [],
+        "chembl_id": _safe_text(row.get("chembl_id")),
+        "gene_symbol": _safe_text(row.get("approved_gene_symbol"), _safe_text(row.get("uniprot_accession"))),
+        "disease_name": _safe_text(row.get("disease_name"), disease_id),
     }
 
     records_by_id: dict[str, dict[str, Any]] = {}
@@ -485,7 +501,7 @@ def run_disease_candidate_retrieval(
             "candidate_id": candidate_id,
             "disease_id": disease_id,
             "disease_name": candidate["disease_name"],
-            "drug_name": candidate["drug_name"],
+            "drug_name": candidate["drug_name"] or candidate["chembl_id"] or str(row["pik"]),
             "pik": str(row["pik"]),
             "gene_symbol": candidate["gene_symbol"],
             "uniprot_accession": str(row["uniprot_accession"]),
