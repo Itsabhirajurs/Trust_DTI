@@ -91,13 +91,14 @@ export function DiseaseCandidatesContent({ diseaseId, diseaseName }: Props) {
     }
   }
 
-  async function retrieveEvidence() {
+  async function retrieveEvidence(overrideStop = false) {
     if (!selected) return;
     try {
       const result = await evidenceMutation.mutateAsync({
         diseaseId,
         candidateId: selected.candidate_id,
         budget: 5,
+        overrideStop,
       });
       router.push(`/router?run_id=${encodeURIComponent(result.data.run_id)}`);
     } catch {
@@ -277,9 +278,19 @@ export function DiseaseCandidatesContent({ diseaseId, diseaseName }: Props) {
                     </div>
                     <p className="text-sm text-muted">Conformal prediction set: <strong>{scored.conformal_set_text}</strong></p>
                     <p className="text-xs leading-5 text-muted">Model: {scored.model_id}. This is a research prediction, not measured binding or therapeutic efficacy. The saved checkpoint is a row-capped Week 12 pilot.</p>
-                    <Button className="w-full" variant="secondary" onClick={retrieveEvidence} loading={evidenceMutation.isPending} disabled={evidenceMutation.isPending}>
-                      <BookOpen className="size-4" /> Route prediction and search Europe PMC
+                    <Button className="w-full" variant="secondary" onClick={() => retrieveEvidence(false)} loading={evidenceMutation.isPending} disabled={evidenceMutation.isPending}>
+                      <BookOpen className="size-4" /> Apply router policy and search Europe PMC
                     </Button>
+                    {scored.conformal_set_text?.toUpperCase() === "INACTIVE" ? (
+                      <div className="space-y-2 rounded-md border border-amber/40 bg-amber-soft/30 p-3">
+                        <p className="text-xs leading-5 text-muted">
+                          The automatic policy is STOP for a confidently INACTIVE prediction, so the normal action above will save the decision without querying Europe PMC. For research review, you may explicitly override STOP to search counter-evidence and general context.
+                        </p>
+                        <Button className="w-full" variant="outline" onClick={() => retrieveEvidence(true)} loading={evidenceMutation.isPending} disabled={evidenceMutation.isPending}>
+                          <BookOpen className="size-4" /> Search counter-evidence anyway (override STOP)
+                        </Button>
+                      </div>
+                    ) : null}
                     {evidenceMutation.error ? <p role="alert" className="text-xs text-red-700">{evidenceMutation.error instanceof Error ? evidenceMutation.error.message : "Europe PMC retrieval failed."}</p> : null}
                     {evidenceRun ? (
                       <Button className="w-full" variant="outline" onClick={() => router.push(`/router?run_id=${encodeURIComponent(evidenceRun.run_id)}`)}>
