@@ -62,25 +62,39 @@ def test_disease_candidate_score_endpoint(monkeypatch):
     assert data["p_active"] == 0.71
 
 
-def test_live_europe_pmc_endpoint_returns_saved_run(monkeypatch):
+def test_live_europe_pmc_endpoint_returns_saved_run_and_override(monkeypatch):
     run = {
         "run_id": "a" * 32,
         "candidate": {"candidate_id": "candidate-1"},
         "records": [],
     }
+    captured = {}
     monkeypatch.setattr(
         workflow,
         "run_disease_candidate_retrieval",
-        lambda disease_id, candidate_id, budget, override_stop=False: run,
+        lambda disease_id, candidate_id, budget, override_stop=False: (
+            captured.update({
+                "disease_id": disease_id,
+                "candidate_id": candidate_id,
+                "budget": budget,
+                "override_stop": override_stop,
+            }) or run
+        ),
     )
 
     response = client.post(
         "/api/diseases/EFO_TEST/candidates/candidate-1/evidence",
-        params={"budget": 4},
+        params={"budget": 4, "override_stop": "true"},
     )
 
     assert response.status_code == 200
     assert response.json()["data"]["run_id"] == run["run_id"]
+    assert captured == {
+        "disease_id": "EFO_TEST",
+        "candidate_id": "candidate-1",
+        "budget": 4,
+        "override_stop": True,
+    }
 
 
 def test_evidence_annotation_endpoint_saves_human_label(monkeypatch):
