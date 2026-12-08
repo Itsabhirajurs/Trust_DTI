@@ -154,16 +154,14 @@ export function ModelsView({
     ? evidence.baseline_splits
     : evidence.splits.map((split) => split.split);
 
-  const fullSummary = asRecord(fusionStatus?.splits_summary);
-  const fullRandom = asRecord(fullSummary.random);
-  const fullTemporal = asRecord(fullSummary.temporal);
-  const fullRandomAccuracy = numberValue(fullRandom, "accuracy");
-  const fullRandomRoc = numberValue(fullRandom, "roc_auc");
-  const fullRandomCoverage = numberValue(
-    fullRandom,
-    "empirical_coverage_percent",
-  );
-  const fullTemporalRoc = numberValue(fullTemporal, "roc_auc");
+  const pilotSummary = asRecord(fusionStatus?.splits_summary);
+  const fullSummary = asRecord(fullFusionStatus?.splits_summary);
+  const pilotRandom = asRecord(pilotSummary.random);
+  const pilotTemporal = asRecord(pilotSummary.temporal);
+  const pilotRandomAccuracy = numberValue(pilotRandom, "accuracy");
+  const pilotRandomRoc = numberValue(pilotRandom, "roc_auc");
+  const pilotRandomCoverage = numberValue(pilotRandom, "empirical_coverage_percent");
+  const pilotTemporalRoc = numberValue(pilotTemporal, "roc_auc");
 
   function handleDownloadSplits() {
     if (!evidence.splits.length) {
@@ -192,7 +190,7 @@ export function ModelsView({
       >
         <MetricCard
           label="Week 12 Fusion V1 random ROC-AUC"
-          value={formatAuc(fullRandomRoc)}
+          value={formatAuc(pilotRandomRoc)}
           note="Week 12 row-capped pilot · one run"
           icon={Gauge}
           tone="purple"
@@ -200,7 +198,7 @@ export function ModelsView({
         <MetricCard
           label="Week 12 random accuracy"
           value={formatPercent(
-            fullRandomAccuracy == null ? null : fullRandomAccuracy * 100,
+            pilotRandomAccuracy == null ? null : pilotRandomAccuracy * 100,
           )}
           note="Pilot test sample · not full-data training"
           icon={FlaskConical}
@@ -208,14 +206,14 @@ export function ModelsView({
         />
         <MetricCard
           label="Week 12 random coverage"
-          value={formatPercent(fullRandomCoverage)}
+          value={formatPercent(pilotRandomCoverage)}
           note="Empirical marginal coverage"
           icon={ShieldCheck}
           tone="teal"
         />
         <MetricCard
           label="Week 12 temporal ROC-AUC"
-          value={formatAuc(fullTemporalRoc)}
+          value={formatAuc(pilotTemporalRoc)}
           note="Pilot temporal test · one run"
           icon={CalendarClock}
           tone="amber"
@@ -258,14 +256,30 @@ export function ModelsView({
 
       <div className="grid gap-4 xl:grid-cols-12">
         <div className="min-w-0 space-y-4 xl:col-span-8">
-          {fusionStatus?.available ? (
-            <FullDatasetSplitTable status={fusionStatus} />
-          ) : null}
+          {fullFusionStatus?.available ? (
+            <section className="space-y-3">
+              <SectionHeader
+                title="Fusion V1.1 full-cohort evaluation"
+                description="Seed-42 checkpoint trained on the complete eligible training partition for each split. Calibration and test partitions remain separate."
+                icon={<BrainCircuit />}
+              />
+              <FullDatasetSplitTable status={fullFusionStatus} />
+              <SplitCards summary={fullSummary} badgeLabel="Full-scale · seed 42" />
+              <SeedVarianceSummary status={fullFusionStatus} />
+            </section>
+          ) : (
+            <Card className="border-amber/40 p-4">
+              <p className="font-semibold text-ink">Full-scale Fusion V1.1 artifacts not imported</p>
+              <p className="mt-1 text-xs leading-5 text-muted">
+                The GitHub branch contains the V1.1 inference adapter and integration. Import the four local checkpoints, scalers, calibration files and metrics with the supplied PowerShell importer to activate full-scale scoring.
+              </p>
+            </Card>
+          )}
 
           <div className="space-y-3 pt-2">
             <SectionHeader
-              title="Week 12 Fusion V1 by split"
-              description="Saved Week 12 row-capped Fusion V1 results, kept separate from classical baseline metrics."
+              title="Week 12 Fusion V1 pilot by split"
+              description="Saved row-capped Week 12 pilot results, retained as a separate comparator."
               icon={<FlaskConical />}
             />
             <SplitChart
@@ -303,8 +317,8 @@ export function ModelsView({
 
       <section className="space-y-3">
         <SectionHeader
-          title="Four splits, four questions"
-          description="Week 12 row-capped Fusion V1 across four generalisation stress tests."
+          title="Week 12 pilot: four splits, four questions"
+          description="The preserved row-capped pilot remains available for comparison with Fusion V1.1."
           icon={<Layers />}
           actions={
             <HelpTip
@@ -313,7 +327,7 @@ export function ModelsView({
             />
           }
         />
-        <SplitCards summary={fullSummary} />
+        <SplitCards summary={pilotSummary} badgeLabel="5k pilot" />
       </section>
 
       <section className="space-y-3">
