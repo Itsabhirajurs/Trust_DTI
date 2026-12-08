@@ -83,14 +83,31 @@ def artifact_status(artifact_dir: Path = ARTIFACT_DIR) -> FullArtifactStatus:
     manifest_path = artifact_dir / "manifest.json"
     if manifest_path.is_file():
         try:
-            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-        except (OSError, json.JSONDecodeError):
+            loaded = json.loads(manifest_path.read_text(encoding="utf-8"))
+            if not isinstance(loaded, dict):
+                raise ValueError("manifest root must be a JSON object")
+            manifest = loaded
+        except (OSError, json.JSONDecodeError, ValueError):
             missing = tuple(sorted(set(missing) | {"manifest.json (invalid JSON)"}))
     if manifest is not None:
         if manifest.get("model_id") != MODEL_ID:
             missing = tuple(sorted(set(missing) | {"manifest.json (unexpected model_id)"}))
-        if int(manifest.get("input_dim", -1)) != INPUT_DIM:
-            missing = tuple(sorted(set(missing) | {"manifest.json (unexpected input_dim)"}))
+        if manifest.get("artifact_version") != "fusion-v1-full-1":
+            missing = tuple(sorted(set(missing) | {"manifest.json (unexpected artifact_version)"}))
+        try:
+            if int(manifest.get("input_dim", -1)) != INPUT_DIM:
+                missing = tuple(sorted(set(missing) | {"manifest.json (unexpected input_dim)"}))
+            if int(manifest.get("hidden_dim", -1)) != HIDDEN_DIM:
+                missing = tuple(sorted(set(missing) | {"manifest.json (unexpected hidden_dim)"}))
+            if not np.isclose(float(manifest.get("dropout", -1)), DROPOUT):
+                missing = tuple(sorted(set(missing) | {"manifest.json (unexpected dropout)"}))
+        except (TypeError, ValueError):
+            missing = tuple(sorted(set(missing) | {"manifest.json (invalid architecture values)"}))
+        encoders = manifest.get("encoders") or {}
+        if encoders.get("compound") != CHEMBERTA_NAME or encoders.get("protein") != ESM2_NAME:
+            missing = tuple(sorted(set(missing) | {"manifest.json (unexpected encoder names)"}))
+        if int(encoders.get("compound_dim", -1)) != COMPOUND_DIM or int(encoders.get("protein_dim", -1)) != PROTEIN_DIM:
+            missing = tuple(sorted(set(missing) | {"manifest.json (unexpected encoder dimensions)"}))
     return FullArtifactStatus(available=not missing, missing=missing, manifest=manifest)
 
 
