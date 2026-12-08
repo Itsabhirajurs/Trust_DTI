@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowRight, BrainCircuit, FlaskConical, Search } from "lucide-react";
+import { ArrowRight, BookOpen, BrainCircuit, FlaskConical, Search } from "lucide-react";
 
 import { ApiErrorState, ApiLoadingState } from "@/components/api-states";
 import { Badge } from "@/components/ui/badge";
@@ -84,17 +84,25 @@ export function DiseaseCandidatesContent({ diseaseId, diseaseName }: Props) {
 
   async function scoreSelected() {
     if (!selected) return;
-    await scoreMutation.mutateAsync({ diseaseId, candidateId: selected.candidate_id });
+    try {
+      await scoreMutation.mutateAsync({ diseaseId, candidateId: selected.candidate_id });
+    } catch {
+      // Mutation error is displayed beside the scoring action.
+    }
   }
 
   async function retrieveEvidence() {
     if (!selected) return;
-    const result = await evidenceMutation.mutateAsync({
-      diseaseId,
-      candidateId: selected.candidate_id,
-      budget: 5,
-    });
-    router.push(`/router?run_id=${encodeURIComponent(result.data.run_id)}`);
+    try {
+      const result = await evidenceMutation.mutateAsync({
+        diseaseId,
+        candidateId: selected.candidate_id,
+        budget: 5,
+      });
+      router.push(`/router?run_id=${encodeURIComponent(result.data.run_id)}`);
+    } catch {
+      // Mutation error is displayed beside the retrieval action.
+    }
   }
 
   if (candidatesQuery.isPending) {
@@ -140,7 +148,7 @@ export function DiseaseCandidatesContent({ diseaseId, diseaseName }: Props) {
       <section className="grid gap-3 sm:grid-cols-3">
         <MetricCard label="Eligible pairs" value={data.total_pairs.toLocaleString()} note="Available in this disease pool" icon={FlaskConical} tone="blue" />
         <MetricCard label="Associated proteins" value={data.total_proteins.toLocaleString()} note="Open Targets direct associations" icon={BrainCircuit} tone="teal" />
-        <MetricCard label="Loaded for review" value={data.returned.toLocaleString()} note="First page · maximum 100" icon={Search} tone="purple" />
+        <MetricCard label="Loaded for review" value={items.length.toLocaleString()} note="First page · maximum 100" icon={Search} tone="purple" />
       </section>
 
       {data.total_pairs === 0 ? (
