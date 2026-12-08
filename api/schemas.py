@@ -316,3 +316,8 @@ class FusionScoreData(BaseModel):
     candidate_id: str | None = None
     pair_label: str | None = None
     notes: list[str] = Field(default_factory=list)
+
+
+class EvidenceAnnotationRequest(BaseModel):
+    direction_label: Literal["SUPPORT", "CONTRADICT", "UNKNOWN"]
+    reviewer_note: str = Field(default="", max_length=2000)
