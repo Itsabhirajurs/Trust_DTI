@@ -936,11 +936,11 @@ function ModelIdentityCard({
           </dd>
         </div>
         <div className="flex items-center justify-between gap-3">
-          <dt className="text-muted">{status.variant === "full" ? "Full-cohort rows (train / calibration / test)" : "Pilot rows (train / calibration / test)"}</dt>
+          <dt className="text-muted">{status.variant === "full" ? "Training scope" : "Pilot rows (train / calibration / test)"}</dt>
           <dd className="text-right font-semibold tabular-nums text-ink">
-            {formatCount(numberValue(caps, "train"))} /{" "}
-            {formatCount(numberValue(caps, "calib"))} /{" "}
-            {formatCount(numberValue(caps, "test"))}
+            {status.variant === "full"
+              ? "All eligible train rows · no cap"
+              : `${formatCount(numberValue(caps, "train"))} / ${formatCount(numberValue(caps, "calib"))} / ${formatCount(numberValue(caps, "test"))}`}
           </dd>
         </div>
         {status.variant === "full" ? (
