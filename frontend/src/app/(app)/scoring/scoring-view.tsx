@@ -966,7 +966,7 @@ function ScoreResult({
         <ScoreStat
           label="P(ACTIVE)"
           value={formatProbability(data.p_active)}
-          note="Platt-calibrated model probability"
+          note={data.calibration_method?.toLowerCase().includes("temperature") ? "Temperature-scaled model probability" : "Platt-calibrated model probability"}
           icon={Target}
           tone="purple"
         />
@@ -1039,13 +1039,29 @@ function ScoreResult({
         <div className="rounded-md border border-border p-4">
           <dl className="space-y-2.5 text-sm">
             <DetailRow label="Pair" value={label} />
-            <DetailRow label="Calibration" value="Platt scaling" />
-            <DetailRow
-              label="Conformal threshold"
-              value={data.calibration_quantile.toFixed(3)}
-            />
-            <DetailRow label="Platt slope" value={data.platt_slope.toFixed(3)} />
-            <DetailRow label="Platt intercept" value={data.platt_intercept.toFixed(3)} />
+            <DetailRow label="Calibration" value={data.calibration_method ?? "Platt scaling"} />
+            {data.temperature != null ? (
+              <>
+                <DetailRow label="Temperature" value={data.temperature.toFixed(3)} />
+                <DetailRow
+                  label="Mondrian quantiles (INACTIVE / ACTIVE)"
+                  value={data.class_conditional_quantiles?.map((value) => value.toFixed(3)).join(" / ") ?? "Not reported"}
+                />
+                <DetailRow
+                  label="Marginal quantile"
+                  value={data.marginal_quantile?.toFixed(3) ?? "Not reported"}
+                />
+              </>
+            ) : (
+              <>
+                <DetailRow
+                  label="Conformal threshold"
+                  value={data.calibration_quantile?.toFixed(3) ?? "Not reported"}
+                />
+                <DetailRow label="Platt slope" value={data.platt_slope?.toFixed(3) ?? "Not reported"} />
+                <DetailRow label="Platt intercept" value={data.platt_intercept?.toFixed(3) ?? "Not reported"} />
+              </>
+            )}
             <DetailRow
               label="Sequence length"
               value={`${formatCount(data.sequence_length)} residues`}
@@ -1127,7 +1143,7 @@ function CandidateComparison({
     <div className="rounded-md border border-border bg-[#f8fbfd] p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-xs font-semibold uppercase tracking-wide text-muted">
-          Stored candidate state vs Week 12 Fusion V1 score
+          Stored candidate state vs {data.variant === "full" ? "Fusion V1.1 full-scale score" : "Week 12 Fusion V1 score"}
         </p>
         <Badge tone={agrees ? "blue" : "amber"} size="sm" dot>
           {agrees ? "Sets agree" : "Sets differ"}
@@ -1153,7 +1169,7 @@ function CandidateComparison({
         </div>
         <div className="rounded-md border border-border bg-surface p-3">
           <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">
-            Week 12 Fusion V1 score
+            {data.variant === "full" ? "Fusion V1.1 full-scale score" : "Week 12 Fusion V1 score"}
           </p>
           <div className="mt-2 flex flex-wrap items-center gap-1.5">
             <Badge tone={outcomeTone} size="sm" dot>
@@ -1168,7 +1184,7 @@ function CandidateComparison({
       <p className="mt-3 text-xs leading-5 text-muted">
         {agrees
           ? "The sets agree on this pair. This is not validation, and the two pipelines can disagree elsewhere."
-          : "The sets disagree. The stored Week 10 candidate state and the Week 12 Fusion V1 score come from different pipelines; neither output is a confirmed interaction."}
+          : `The sets disagree. The stored Week 10 candidate state and the ${data.variant === "full" ? "Fusion V1.1 full-scale" : "Week 12 Fusion V1"} score come from different pipelines; neither output is a confirmed interaction.`}
       </p>
     </div>
   );
