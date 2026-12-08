@@ -45,7 +45,9 @@ def _safe_text(value: Any, fallback: str = "") -> str:
     except (TypeError, ValueError):
         pass
     text = str(value).strip()
-    return text if text else fallback
+    if text.lower() in {"", "nan", "none", "null", "<na>", "nat"}:
+        return fallback
+    return text
 
 
 def _candidate_id(disease_id: str, pik: str, accession: str) -> str:
