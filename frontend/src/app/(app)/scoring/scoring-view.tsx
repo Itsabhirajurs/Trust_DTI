@@ -906,7 +906,9 @@ function ResultCard({
         ) : (
           <EmptyState
             title="Select or enter a pair to score"
-            body="The result panel will show Platt-calibrated probabilities, the conformal prediction set, and model provenance. A set can be empty or contain both classes."
+            body={variant === "full"
+              ? "The result panel will show temperature-scaled probabilities, Mondrian conformal prediction sets and model provenance. A set can be empty or contain both classes."
+              : "The result panel will show Platt-calibrated probabilities, the conformal prediction set and model provenance. A set can be empty or contain both classes."}
             icon={Dna}
           />
         )}
