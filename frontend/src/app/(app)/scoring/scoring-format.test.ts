@@ -45,7 +45,7 @@ describe("fusion scoring formatting", () => {
       mode: "candidate",
       split: "random",
       candidateId: "candidate-1",
-      variant: "full",
+      variant: "reproduction",
     });
     const custom = scoringKey({
       mode: "custom",
@@ -141,8 +141,8 @@ describe("fusion scoring formatting", () => {
     expect(recordedCandidateAgrees("UNCERTAIN", "ACTIVE")).toBe(false);
   });
 
-  it("defaults to the preserved Week 12 model and keeps scorer and metrics provenance aligned", () => {
-    expect(DEFAULT_SCORING_VARIANT).toBe("reproduction");
+  it("defaults to full-scale Fusion V1.1 and keeps the pilot selectable", () => {
+    expect(DEFAULT_SCORING_VARIANT).toBe("full");
 
     const provenance = scoringModelAgreement(
       scoringMetricsFixture,
