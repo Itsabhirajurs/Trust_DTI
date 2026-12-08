@@ -71,7 +71,7 @@ def test_live_europe_pmc_endpoint_returns_saved_run(monkeypatch):
     monkeypatch.setattr(
         workflow,
         "run_disease_candidate_retrieval",
-        lambda disease_id, candidate_id, budget: run,
+        lambda disease_id, candidate_id, budget, override_stop=False: run,
     )
 
     response = client.post(
