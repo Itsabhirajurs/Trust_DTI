@@ -422,6 +422,7 @@ def run_disease_candidate_retrieval(
     disease_id: str,
     candidate_id: str,
     budget: int = MAX_RETRIEVAL_BUDGET,
+    override_stop: bool = False,
 ) -> dict[str, Any]:
     if budget < 0 or budget > MAX_RETRIEVAL_BUDGET:
         raise HTTPException(
@@ -451,8 +452,23 @@ def run_disease_candidate_retrieval(
         anchor_tier,
         budget,
     )
+    override_applied = bool(route["policy"] == "STOP" and override_stop)
     if route["policy"] == "STOP":
-        allocations = {intent: 0 for intent in allocations}
+        if override_applied:
+            # A confident INACTIVE result normally stops retrieval. An explicit
+            # reviewer override searches for negative/counter evidence and
+            # general context only; it does not change the model prediction
+            # or the recorded STOP policy.
+            counter_slots = (budget + 1) // 2
+            general_slots = budget - counter_slots
+            allocations = {
+                "MECHANISTIC": 0,
+                "COUNTER": counter_slots,
+                "DISEASE_CONTEXT": 0,
+                "GENERAL": general_slots,
+            }
+        else:
+            allocations = {intent: 0 for intent in allocations}
 
     candidate = {
         "candidate_id": candidate_id,
@@ -522,10 +538,17 @@ def run_disease_candidate_retrieval(
             "anchor_tier": anchor_tier,
         },
         "model_prediction": prediction,
-        "routing": route,
+        "routing": {
+            **route,
+            "manual_override": override_applied,
+            "override_note": (
+                "Reviewer explicitly overrode STOP; search was restricted to counter-evidence and general context."
+                if override_applied else None
+            ),
+        },
         "budget": {
             "requested_cap": budget,
-            "strategy": "combined",
+            "strategy": "manual_stop_override" if override_applied else "combined",
             "intent_allocations": allocations,
             "queries_run": queries_run,
             "documents_returned": len(records),
@@ -536,6 +559,10 @@ def run_disease_candidate_retrieval(
             "Live Europe PMC search was run for this disease-specific candidate using the actual Week 12 Fusion V1 prediction and the combined deterministic router.",
             "Retrieved publications are UNANNOTATED. Search intent does not determine SUPPORT, CONTRADICT or UNKNOWN.",
             "A human reviewer must inspect the publication before applying an evidence-direction label.",
+            *(
+                ["The automatic STOP policy was explicitly overridden by the reviewer; only counter-evidence and general-context searches were run."]
+                if override_applied else []
+            ),
             "The saved Fusion V1 checkpoint is a row-capped Week 12 pilot model, not a full-1.9-million-row retrained model.",
         ],
     }
