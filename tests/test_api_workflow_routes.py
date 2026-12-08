@@ -42,10 +42,11 @@ def test_disease_candidate_score_endpoint(monkeypatch):
     monkeypatch.setattr(
         workflow,
         "score_disease_candidate",
-        lambda disease_id, candidate_id, split: {
+        lambda disease_id, candidate_id, split, variant="full": {
             "candidate_id": candidate_id,
             "model_id": "trustdti-v1-chemberta-esm2-week12",
             "split": split,
+            "variant": variant,
             "p_active": 0.71,
             "conformal_set_text": "ACTIVE|INACTIVE",
         },
@@ -94,6 +95,7 @@ def test_live_europe_pmc_endpoint_returns_saved_run_and_override(monkeypatch):
         "candidate_id": "candidate-1",
         "budget": 4,
         "override_stop": True,
+        "variant": "full",
     }
 
 
