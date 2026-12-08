@@ -66,3 +66,6 @@ docs/plans/final_completion_plan.pdf
 # Local Week 12 Fusion V1 model binaries remain on the research workstation.
 models/fusion_v1/*.pt
 models/fusion_v1/legacy_scalers/*.joblib
+
+# Live disease-specific Europe PMC retrieval runs and local human annotations
+outputs/live_retrieval/
