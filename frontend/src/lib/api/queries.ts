@@ -65,10 +65,11 @@ export function useDisease(
   });
 }
 
-export function useCandidates(params: { state?: string[]; tier?: string[] } = {}) {
+export function useCandidates(params: { state?: string[]; tier?: string[] } = {}, enabled = true) {
   return useQuery({
     queryKey: queryKeys.candidates(params),
     queryFn: () => api.candidates(params),
+    enabled,
   });
 }
 
