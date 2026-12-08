@@ -46,7 +46,7 @@ foreach ($split in $splits) {
     $metrics = $response.data.metrics
     $test = $metrics.test_metrics
     $counts = $metrics.training
-    $coverage = $metrics.conformal.mondrian.classwise_empirical.empirical_coverage_percent
+    $coverage = $metrics.conformal.classwise_empirical.empirical_coverage_percent
 
     $results += [pscustomobject]@{
         Split = $split
