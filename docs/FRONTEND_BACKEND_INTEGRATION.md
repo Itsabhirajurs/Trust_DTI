@@ -199,3 +199,12 @@ The full model uses a two-logit head and temperature scaling, followed by margin
 Seed-42 temporal Mondrian coverage is approximately 70.02%, materially below the nominal 90% level. Do not describe temporal prediction sets as reliable 90% sets. The target-cold diagnostic also shows weaker protein-disjoint validation performance than the standard in-distribution validation. No external validation is included. See `docs/FUSION_V1_1_FULL_SCALE.md` for full metrics and seed variance.
 
 The supplied bundle contains five additional full-cohort seeds (1–5) and twenty pilot seeds. Only the primary seed-42 weights are installed by the importer; the five-seed full-model results are included in `seed_variance.json` and shown in Model Evidence. Extra seed checkpoints are retained in the original handover ZIP and are not required for V1.1 inference.
+
+
+After importing V1.1 and restarting FastAPI, run the compact artifact check:
+
+```powershell
+.\scripts\dev\check_fusion_v1_full.ps1
+```
+
+This loads the model status and metric records for all four splits. Then run the existing disease workflow demo; its disease-linked scoring and Europe PMC endpoint use V1.1 by default.
