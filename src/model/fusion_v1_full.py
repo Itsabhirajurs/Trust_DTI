@@ -40,7 +40,7 @@ MAX_COMPOUND_TOKENS = 128
 PROTEIN_CHUNK_RESIDUES = 1022
 VALID_AMINO_ACIDS = set("ACDEFGHIKLMNPQRSTVWYBXZJUO")
 MODEL_ID = "fusion-v1-full-20261204T184537Z"
-ARTIFACT_DIR = config.ROOT / "models" / "fusion_v1_full"
+ARTIFACT_DIR = config.ARTIFACT_ROOT / "models" / "fusion_v1_full"
 
 
 @dataclass(frozen=True)
