@@ -59,16 +59,17 @@ def test_disease_candidate_score_uses_fusion_random_checkpoint(monkeypatch):
     monkeypatch.setattr(workflow, "_candidate_frame", lambda disease_id: _candidate_frame())
     captured = {}
 
-    def fake_score(row, split="targetcold"):
+    def fake_score(row, split="random", variant="full"):
         captured["split"] = split
+        captured["variant"] = variant
         captured["candidate_id"] = row["candidate_id"]
-        return {"split": split, "model_id": "week12-fusion", "p_active": 0.75}
+        return {"split": split, "variant": variant, "model_id": "fusion-v1-full", "p_active": 0.75}
 
     monkeypatch.setattr(workflow, "_score_candidate", fake_score)
 
     result = workflow.score_disease_candidate("EFO_TEST", "candidate-1")
 
-    assert captured == {"split": "random", "candidate_id": "candidate-1"}
+    assert captured == {"split": "random", "variant": "full", "candidate_id": "candidate-1"}
     assert result["model_id"] == "week12-fusion"
 
 
@@ -78,9 +79,9 @@ def test_live_europe_pmc_run_saves_unannotated_records_and_supports_review(monke
     monkeypatch.setattr(
         workflow,
         "_score_candidate",
-        lambda row, split="random": {
+        lambda row, split="random", variant="full": {
             "split": split,
-            "model_id": "week12-fusion",
+            "model_id": "fusion-v1-full",
             "p_active": 0.75,
             "conformal_set_text": "ACTIVE",
             "predicted_label": "ACTIVE",
@@ -154,7 +155,7 @@ def test_empty_conformal_set_keeps_low_priority_budget(monkeypatch, tmp_path):
         "_score_candidate",
         lambda row, split="random": {
             "split": split,
-            "model_id": "week12-fusion",
+            "model_id": "fusion-v1-full",
             "p_active": 0.50,
             "conformal_set_text": "EMPTY",
             "predicted_label": "ACTIVE",
