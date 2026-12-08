@@ -1113,7 +1113,8 @@ def fusion_status(variant: str = "reproduction") -> dict:
     variant_norm = _fusion_variant(variant)
     if variant_norm == "full":
         return _full_fusion_status()
-    if variant_norm == "full_unavailable_legacy":
+
+    if False:
         return {
             "available": False,
             "variant": "full",
@@ -1181,8 +1182,6 @@ def fusion_metrics(split: str, variant: str = "reproduction") -> dict:
     split_norm = str(split).strip().lower()
     if split_norm not in SPLITS:
         raise HTTPException(status_code=422, detail={"code": "validation_error", "message": f"Unsupported split: {split}"})
-    if variant_norm == "full":
-        raise HTTPException(status_code=503, detail={"code": "artifact_missing", "message": "Full-dataset Fusion V1 metrics are not available."})
     manifest, summary, extra = _fusion_manifests()
     experiment = (summary.get("experiments") or {}).get(split_norm)
     fusion_cal = ((extra["calibration"].get(split_norm) or {}).get("Fusion") or {})
