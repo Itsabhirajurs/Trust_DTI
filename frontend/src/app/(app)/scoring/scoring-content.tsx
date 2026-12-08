@@ -67,7 +67,7 @@ export function ScoringContent() {
     smiles,
     sequence,
   });
-  const ready = scoringInputReady({
+  const ready = Boolean(statusQuery.data?.data.available) && scoringInputReady({
     mode,
     split: selectedSplit,
     candidateId: selectedCandidate?.candidate_id,
