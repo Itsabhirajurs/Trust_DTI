@@ -220,8 +220,9 @@ def test_confident_inactive_stop_can_be_explicitly_overridden_for_counter_search
     monkeypatch.setattr(
         workflow,
         "_score_candidate",
-        lambda row, split="random": {
+        lambda row, split="random", variant="full": {
             "split": split,
+            "variant": variant,
             "model_id": "fusion-v1-full",
             "p_active": 0.0661,
             "conformal_set_text": "INACTIVE",
