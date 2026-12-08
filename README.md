@@ -23,11 +23,11 @@ The Next.js frontend runs at `http://localhost:3000`; the FastAPI backend runs a
 
 The development branch `feature/disease-aware-retrieval-pipeline` adds a disease-linked flow:
 
-`Disease Explorer → disease-specific Candidate Triage → live Week 12 Fusion V1 score → deterministic Evidence Router → Europe PMC retrieval → human evidence annotation`.
+`Disease Explorer → disease-specific Candidate Triage → full-scale Fusion V1.1 score → deterministic Evidence Router → live Europe PMC retrieval → human evidence annotation`.
 
 Candidate pairs are drawn from the existing random-split baseline pair-key artifact, joined to all direct Open Targets associations for the selected disease, and filtered to pairs with local standardised SMILES and a mapped human protein sequence. The historical nine-pair Week 10 literature pilot remains separate and is not the default disease candidate list.
 
-Fusion V1 predictions call the preserved local Week 12 ChemBERTa + ESM-2 checkpoint. This bundle is a row-capped pilot (approximately 5k train / 1k calibration / 2k test rows per split), not a full-dataset model trained on all 1.9M Network 1 records. Pair-level overlap between the candidate source and Fusion training rows is not yet independently audited; disease-linked live scores should be treated as exploratory prioritisation signals.
+Disease-linked candidate scoring and retrieval use the teammate's separate Fusion V1.1 full-cohort seed-42 checkpoint by default. It uses frozen ChemBERTa-77M (384d) + ESM-2 8M (320d), a 704→256→2 MLP, per-split StandardScaler, temperature scaling and Mondrian conformal calibration. The four split heads use their complete eligible training partitions and keep calibration/test partitions separate. The preserved Week 12 row-capped pilot (about 5k train / 1k calibration / 2k test rows per split) remains separately available as a comparator. Full model artifacts are installed locally with scripts/dev/import_fusion_v1_full_package.ps1; they are intentionally not committed to Git. Pair-level overlap between the disease candidate source and the full Fusion V1.1 train rows has not yet been independently audited, so disease-linked live scores are exploratory prioritisation signals, not independent test estimates.
 
 The new UI-triggered Europe PMC workflow runs actual title/abstract searches, keeps records `UNANNOTATED` until a person reviews them, and stores local evidence runs under the git-ignored `outputs/live_retrieval/` directory. The policy matrix/simulator remains a deterministic preview; it is not a literature search by itself.
 
@@ -35,7 +35,7 @@ This branch has automated backend and frontend CI workflows. The new workflow st
 
 Follow [`docs/FRONTEND_BACKEND_INTEGRATION.md`](docs/FRONTEND_BACKEND_INTEGRATION.md) for the Windows artifact audit, dependency installation, and two-terminal launch steps. The first live SMILES/sequence prediction requires the pinned ChemBERTa and ESM-2 encoder weights to be available in the local Hugging Face cache; they are downloaded on first use if not already cached.
 
-**Live scoring scope:** only the preserved Week 12 split-specific checkpoints are available. No full-dataset model is substituted or claimed. Live predictions are prioritisation signals for human review.
+**Model evaluation boundary:** the V1.1 seed-42 held-out results are internal split metrics, not external validation. Temporal Mondrian coverage is about 70% rather than the nominal 90%; target-cold generalisation also has a protein-disjoint validation caveat. See [the V1.1 model card](docs/FUSION_V1_1_FULL_SCALE.md). Live predictions remain prioritisation signals for human review.
 
 ## Pick up the research workspace
 
