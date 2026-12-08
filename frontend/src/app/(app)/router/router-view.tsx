@@ -32,6 +32,8 @@ import type {
   RouterSimulationData,
 } from "@/lib/api/client";
 import { intentLabels, policyTone } from "@/lib/router-policy";
+import type { DiseaseEvidenceRun } from "@/lib/api/client";
+import { EvidenceRunPanel } from "./evidence-run-panel";
 
 import {
   buildPolicyMatrix,
@@ -72,6 +74,12 @@ export function RouterView({
   candidatesError,
   onRetryCandidates,
   isFetching,
+  evidenceRun,
+  evidenceRunPending,
+  evidenceRunError,
+  onRetryEvidenceRun,
+  onAnnotateEvidence,
+  isAnnotating,
 }: {
   policy: RouterPolicyData;
   meta: ApiMeta;
@@ -91,6 +99,16 @@ export function RouterView({
   candidatesError?: unknown;
   onRetryCandidates: () => void;
   isFetching: boolean;
+  evidenceRun?: DiseaseEvidenceRun;
+  evidenceRunPending: boolean;
+  evidenceRunError?: unknown;
+  onRetryEvidenceRun: () => void;
+  onAnnotateEvidence: (
+    recordId: string,
+    directionLabel: "SUPPORT" | "CONTRADICT" | "UNKNOWN",
+    reviewerNote: string,
+  ) => Promise<void>;
+  isAnnotating: boolean;
 }) {
   const sets = policySets(policy);
   const matrix = buildPolicyMatrix(policy);
@@ -141,6 +159,18 @@ export function RouterView({
   return (
     <div className="space-y-8">
       <RouterHeader />
+
+      {evidenceRunPending ? (
+        <ApiLoadingState label="Loading the saved Europe PMC evidence run" rows={3} />
+      ) : evidenceRunError ? (
+        <ApiErrorState error={evidenceRunError} onRetry={onRetryEvidenceRun} />
+      ) : evidenceRun ? (
+        <EvidenceRunPanel
+          run={evidenceRun}
+          onAnnotate={onAnnotateEvidence}
+          isAnnotating={isAnnotating}
+        />
+      ) : null}
 
       <ol className="grid gap-px overflow-hidden rounded-lg border border-border bg-border sm:grid-cols-2 xl:grid-cols-4">
         {flow.map((item) => (
@@ -269,8 +299,8 @@ export function RouterView({
 
       <section className="space-y-3">
         <SectionHeader
-          title="How the nine candidates are routed"
-          description={`Combined-policy plan for each candidate at ${budget} document slots.`}
+          title="Historical Week 10 pilot routes"
+          description={`Reference routing for the separate nine-pair pilot at ${budget} document slots. Live disease-specific evidence runs appear above when opened from Candidate Triage.`}
           icon={<GitBranch />}
           actions={
             <Button
@@ -379,9 +409,10 @@ export function RouterView({
               document-slot caps, not evidence or rankings.
             </p>
             <p className="mt-2 text-sm leading-6 text-muted">
-              No search runs here and no retrieved publication is shown. Which
-              strategy found which paper stays sealed until annotation is frozen
-              and adjudicated.
+              This page includes a deterministic policy preview. To execute the
+              live workflow, select a disease-specific candidate, run Fusion V1,
+              then retrieve Europe PMC evidence. The saved run and reviewer
+              annotations appear above when opened from Candidate Triage.
             </p>
           </div>
         </div>
