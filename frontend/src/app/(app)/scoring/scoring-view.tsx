@@ -188,7 +188,7 @@ export function ScoringView({
         <div>
           <p className="text-sm font-semibold text-ink">Score a disease-linked candidate</p>
           <p className="mt-1 text-xs leading-5 text-muted">
-            The stored-candidate selector on this page uses the historical Week 10 pilot. For the selected disease's eligible pairs, start in Disease Explorer and launch Fusion V1 from Candidate Triage.
+            The stored-candidate selector on this page uses the historical Week 10 pilot. For the selected disease&apos;s eligible pairs, start in Disease Explorer and launch Fusion V1 from Candidate Triage.
           </p>
         </div>
         <Button asChild variant="secondary">
