@@ -265,8 +265,14 @@ def create_app() -> FastAPI:
         disease_id: Annotated[str, Path(min_length=1, max_length=64)],
         candidate_id: Annotated[str, Path(min_length=1, max_length=64)],
         budget: Annotated[int, Query(ge=0, le=5)] = 5,
+        override_stop: Annotated[bool, Query()] = False,
     ):
-        data = workflow.run_disease_candidate_retrieval(disease_id, candidate_id, budget=budget)
+        data = workflow.run_disease_candidate_retrieval(
+            disease_id,
+            candidate_id,
+            budget=budget,
+            override_stop=override_stop,
+        )
         return Envelope(
             data=data,
             meta=_meta(request, "live Europe PMC REST search + Week 12 Fusion V1 + deterministic combined router"),
