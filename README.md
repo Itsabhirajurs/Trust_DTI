@@ -19,6 +19,20 @@ The local application reads curated Parquet and model artifacts from the researc
 
 The Next.js frontend runs at `http://localhost:3000`; the FastAPI backend runs at `http://127.0.0.1:8000`. Large Parquet datasets and Fusion V1 checkpoint binaries remain on the local research workstation and must not be committed. Set `TRUSTDTI_ARTIFACT_ROOT` to the original `Trust_DTI` folder when the integration branch is cloned separately.
 
+## Disease-aware live workflow — development branch
+
+The development branch `feature/disease-aware-retrieval-pipeline` adds a disease-linked flow:
+
+`Disease Explorer → disease-specific Candidate Triage → live Week 12 Fusion V1 score → deterministic Evidence Router → Europe PMC retrieval → human evidence annotation`.
+
+Candidate pairs are drawn from the existing random-split baseline pair-key artifact, joined to all direct Open Targets associations for the selected disease, and filtered to pairs with local standardised SMILES and a mapped human protein sequence. The historical nine-pair Week 10 literature pilot remains separate and is not the default disease candidate list.
+
+Fusion V1 predictions call the preserved local Week 12 ChemBERTa + ESM-2 checkpoint. This bundle is a row-capped pilot (approximately 5k train / 1k calibration / 2k test rows per split), not a full-dataset model trained on all 1.9M Network 1 records. Pair-level overlap between the candidate source and Fusion training rows is not yet independently audited; disease-linked live scores should be treated as exploratory prioritisation signals.
+
+The new UI-triggered Europe PMC workflow runs actual title/abstract searches, keeps records `UNANNOTATED` until a person reviews them, and stores local evidence runs under the git-ignored `outputs/live_retrieval/` directory. The policy matrix/simulator remains a deterministic preview; it is not a literature search by itself.
+
+This branch has automated backend and frontend CI workflows. The new workflow still requires a data-backed local run against the research workstation's Parquet and model artifacts before it should be described as fully verified.
+
 Follow [`docs/FRONTEND_BACKEND_INTEGRATION.md`](docs/FRONTEND_BACKEND_INTEGRATION.md) for the Windows artifact audit, dependency installation, and two-terminal launch steps. The first live SMILES/sequence prediction requires the pinned ChemBERTa and ESM-2 encoder weights to be available in the local Hugging Face cache; they are downloaded on first use if not already cached.
 
 **Live scoring scope:** only the preserved Week 12 split-specific checkpoints are available. No full-dataset model is substituted or claimed. Live predictions are prioritisation signals for human review.
