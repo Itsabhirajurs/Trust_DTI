@@ -1,0 +1,280 @@
+import type {
+  ApiMeta,
+  CandidateListData,
+  FusionMetricsData,
+  FusionScoreData,
+  FusionStatusData,
+} from "@/lib/api/client";
+
+export const scoringMetaFixture: ApiMeta = {
+  release: "Week 12 / 2026-11-29",
+  generated_at: "2026-12-05T05:05:05Z",
+  source: "models/fusion_v1 Week 12 ChemBERTa + ESM-2 predictor + Week 10 candidate inputs",
+  request_id: "fixture-scoring",
+};
+
+export const scoringStatusFixture: FusionStatusData = {
+  available: true,
+  variant: "reproduction",
+  missing: [],
+  model_id: "trustdti-v1-chemberta-esm2-week12",
+  artifact_version: "week12-fusion-v1-2026-11-25",
+  created_utc: "2026-11-25",
+  description:
+    "Preserved Week 12 ChemBERTa + ESM-2 fusion MLP with split-specific Platt calibration and conformal thresholds. Row-capped pilot; not external validation.",
+  not_the_original_week12_checkpoint: false,
+  alpha: 0.1,
+  sample_caps: {
+    train: 5000,
+    calib: 1000,
+    test: 2000,
+  },
+  encoders: {
+    compound: "DeepChem/ChemBERTa-77M-MLM",
+    protein: "facebook/esm2_t6_8M_UR50D",
+  },
+  splits: ["random", "drugcold", "targetcold", "temporal"],
+  splits_summary: {
+    random: { sample_counts: { train: 4996, calib: 1000, test: 1997 }, accuracy: 0.7846770155, balanced_accuracy: 0.7746938127, roc_auc: 0.8662717424, empirical_coverage_percent: 89.3840761 },
+    drugcold: { sample_counts: { train: 4999, calib: 1000, test: 1999 }, accuracy: 0.7893946973, balanced_accuracy: 0.7865961502, roc_auc: 0.8697668570, empirical_coverage_percent: 88.9944972 },
+    targetcold: { sample_counts: { train: 4997, calib: 1000, test: 1999 }, accuracy: 0.7838919460, balanced_accuracy: 0.7627377552, roc_auc: 0.8342582354, empirical_coverage_percent: 93.3466733 },
+    temporal: { sample_counts: { train: 4999, calib: 999, test: 1997 }, accuracy: 0.6084126189, balanced_accuracy: 0.6167356516, roc_auc: 0.7084473851, empirical_coverage_percent: 80.7210816 },
+  },
+  notes: ["Preserved Week 12 row-capped pilot checkpoints; no external validation is claimed."],
+};
+
+export const fullScoringStatusFixture: FusionStatusData = {
+  available: false,
+  variant: "full",
+  missing: ["No full-dataset Fusion V1 checkpoint bundle is included in the preserved Week 12 artifacts."],
+  model_id: null,
+  artifact_version: null,
+  created_utc: null,
+  description: "Full-dataset Fusion V1 inference is unavailable.",
+  alpha: null,
+  sample_caps: {},
+  encoders: {},
+  splits: [],
+  splits_summary: {},
+  notes: ["No other model is substituted for the Week 12 checkpoint."],
+};
+
+export const scoringMetricsFixture: FusionMetricsData = {
+  split: "targetcold",
+  metrics: {
+    model_id: "trustdti-v1-chemberta-esm2-week12",
+    test_metrics: {
+      n_test: 1999,
+      accuracy: 0.7838919459729865,
+      balanced_accuracy: 0.7627377552243396,
+      roc_auc: 0.8342582353592984,
+      average_precision: 0.6844016473545431,
+      brier_score: 0.153680277781135,
+      ece_15_bins: 0.04498384381434074,
+    },
+    conformal: {
+      marginal: {
+        empirical_coverage_percent: 93.34667333666833,
+        mean_prediction_set_size: 1.4292146073036518,
+        empty_set_count: 0,
+        two_class_set_count: 858,
+      },
+      classwise_empirical: {
+        active_coverage_percent: 87.29198184568835,
+        inactive_coverage_percent: 96.33781763826607,
+      },
+    },
+  },
+};
+
+export const fullScoringMetricsFixture: FusionMetricsData = {
+  split: "targetcold",
+  metrics: {
+    model_id: "trustdti-v1-chemberta-esm2-week12",
+    test_metrics: {
+      n_test: 1999,
+      accuracy: 0.7838919459729865,
+      balanced_accuracy: 0.7627377552243396,
+      roc_auc: 0.8342582353592984,
+      average_precision: 0.6844016473545431,
+      brier_score: 0.153680277781135,
+      ece_15_bins: 0.04498384381434074,
+    },
+    conformal: {
+      marginal: {
+        empirical_coverage_percent: 93.34667333666833,
+        mean_prediction_set_size: 1.4292146073036518,
+        empty_set_count: 0,
+        two_class_set_count: 858,
+      },
+      classwise_empirical: {
+        active_coverage_percent: 87.29198184568835,
+        inactive_coverage_percent: 96.33781763826607,
+      },
+    },
+  },
+};
+
+export const candidateListFixture: CandidateListData = {
+  total: 3,
+  label_blind: true,
+  state_counts: {
+    ACTIVE_ONLY: 2,
+    UNCERTAIN: 0,
+    INACTIVE_ONLY: 1,
+  },
+  tier_counts: {
+    STRONG: 3,
+  },
+  items: [
+    {
+      candidate_id: "f8d80715ce1b0b22",
+      pik: "AJKIRUJIDFJUKJ-UHFFFAOYSA-N",
+      drug_name: "TAUROLIDINE",
+      drug_name_source: "CHEMBL_EXACT",
+      search_terms: [
+        "TAUROLIDINE",
+        "Taurolidine component of defencath",
+        "Taurolidine component of taurolock",
+      ],
+      chembl_id: "CHEMBL2105420",
+      max_phase: 4,
+      name_match: "EXACT",
+      uniprot_accession: "P41595",
+      target_id: "ENSG00000135914",
+      gene_symbol: "HTR2B",
+      target_biotype: "protein_coding",
+      disease_id: "MONDO_0005090",
+      disease_name: "schizophrenia",
+      anchor_score: 0.5916291215436453,
+      evidence_count: 37,
+      current_novelty: 0.0001544476505491,
+      anchor_tier: "STRONG",
+      p_active: 0.9406911253543844,
+      conformal_set: "ACTIVE",
+      conformal_state: "ACTIVE_ONLY",
+    },
+    {
+      candidate_id: "57e653da71ec30b3",
+      pik: "XUKUURHRXDUEBC-KAYWLYCHSA-N",
+      drug_name: "ATORVASTATIN",
+      drug_name_source: "CHEMBL_EXACT",
+      search_terms: ["ATORVASTATIN", "Lipitor"],
+      chembl_id: "CHEMBL1487",
+      max_phase: 4,
+      name_match: "EXACT",
+      uniprot_accession: "P25929",
+      target_id: "ENSG00000164128",
+      gene_symbol: "NPY1R",
+      target_biotype: "protein_coding",
+      disease_id: "EFO_0004875",
+      disease_name: "mathematical ability",
+      anchor_score: 0.4378017301942559,
+      evidence_count: 4,
+      current_novelty: 0.00001987526546505744,
+      anchor_tier: "STRONG",
+      p_active: 0.958895793211414,
+      conformal_set: "ACTIVE",
+      conformal_state: "ACTIVE_ONLY",
+    },
+    {
+      candidate_id: "2fa6d25463938bb8",
+      pik: "STQGQHZAVUOBTE-VGBVRHCVSA-N",
+      drug_name: "DAUNORUBICIN",
+      drug_name_source: "CHEMBL_EXACT",
+      search_terms: ["DAUNORUBICIN", "Daunoxome"],
+      chembl_id: "CHEMBL178",
+      max_phase: 4,
+      name_match: "EXACT",
+      uniprot_accession: "P41145",
+      target_id: "ENSG00000082556",
+      gene_symbol: "OPRK1",
+      target_biotype: "protein_coding",
+      disease_id: "MONDO_0007079",
+      disease_name: "alcohol dependence",
+      anchor_score: 0.6160901668529362,
+      evidence_count: 154,
+      current_novelty: 0.0002515477973909,
+      anchor_tier: "STRONG",
+      p_active: 0.902001632682142,
+      conformal_set: "INACTIVE",
+      conformal_state: "INACTIVE_ONLY",
+    },
+  ],
+  notes: [
+    "Candidate states come from the earlier Week 10 classical-baseline pipeline, separate from live Week 12 Fusion V1 scoring.",
+  ],
+};
+
+export const candidateScoreFixture: FusionScoreData = {
+  split: "targetcold",
+  variant: "reproduction",
+  model_id: "trustdti-v1-chemberta-esm2-week12",
+  model_family: "ChemBERTa + ESM-2 fusion MLP",
+  model_seed: 44,
+  smiles: "O=S1(=O)CCN(CN2CCS(=O)(=O)NC2)CN1",
+  sequence_length: 481,
+  p_active_raw: 0.07,
+  p_inactive: 0.92,
+  p_active: 0.08,
+  predicted_label: "INACTIVE",
+  conformal_set: ["INACTIVE"],
+  conformal_set_text: "INACTIVE",
+  conformal_set_size: 1,
+  calibration_alpha: 0.1,
+  calibration_quantile: 0.7158570927691371,
+  platt_slope: 0.8916379239313916,
+  platt_intercept: -0.03526371649058916,
+  raw_logit: -2.58,
+  feature_count: 704,
+  compound_embedding_dimension: 384,
+  protein_embedding_dimension: 320,
+  compound_encoder: "DeepChem/ChemBERTa-77M-MLM",
+  protein_encoder: "facebook/esm2_t6_8M_UR50D",
+  accession: "P41595",
+  device: "cpu",
+  candidate_id: "f8d80715ce1b0b22",
+  pair_label: "TAUROLIDINE / HTR2B",
+  notes: [
+    "Illustrative Storybook-only values; live scoring calls the preserved Week 12 Fusion V1 predictor.",
+    "This is a research prioritisation signal, not evidence of activity, efficacy, safety, or causality.",
+  ],
+};
+
+export const activeScoreFixture: FusionScoreData = {
+  ...candidateScoreFixture,
+  p_active_raw: 0.88,
+  p_inactive: 0.129,
+  p_active: 0.871,
+  predicted_label: "ACTIVE",
+  conformal_set: ["ACTIVE"],
+  conformal_set_text: "ACTIVE",
+  conformal_set_size: 1,
+  candidate_id: null,
+  pair_label: "Custom pair",
+};
+
+export const ambiguousScoreFixture: FusionScoreData = {
+  ...candidateScoreFixture,
+  p_active_raw: 0.57,
+  p_inactive: 0.431,
+  p_active: 0.569,
+  predicted_label: "ACTIVE",
+  conformal_set: ["INACTIVE", "ACTIVE"],
+  conformal_set_text: "INACTIVE|ACTIVE",
+  conformal_set_size: 2,
+  candidate_id: null,
+  pair_label: "Custom pair",
+};
+
+export const abstainScoreFixture: FusionScoreData = {
+  ...candidateScoreFixture,
+  p_inactive: 0.512,
+  p_active: 0.488,
+  predicted_label: "ACTIVE",
+  conformal_set: [],
+  conformal_set_text: "EMPTY",
+  conformal_set_size: 0,
+  candidate_id: null,
+  pair_label: "Custom pair",
+};

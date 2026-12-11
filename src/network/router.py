@@ -142,7 +142,8 @@ def intent_weights(
     if strategy not in STRATEGIES:
         raise ValueError(f"strategy must be one of {STRATEGIES}.")
 
-    state = parse_conformal_state(conformal_set)
+    empty_set = str(conformal_set).strip().upper() == "EMPTY"
+    state = "UNCERTAIN" if empty_set else parse_conformal_state(conformal_set)
     anchor = validate_anchor_tier(anchor_tier)
 
     if strategy == "fixed":
@@ -161,6 +162,12 @@ def intent_weights(
         if anchor == "MODERATE":
             return {"MECHANISTIC": 3, "COUNTER": 3, "DISEASE_CONTEXT": 4, "GENERAL": 0}
         return {"MECHANISTIC": 3, "COUNTER": 3, "DISEASE_CONTEXT": 0, "GENERAL": 4}
+
+    # An empty conformal set is an abstention, not an uncertain two-class
+    # prediction. Keep the router's LOW_PRIORITY decision aligned with its
+    # intent allocation instead of silently treating EMPTY as CHALLENGE.
+    if empty_set:
+        return {"MECHANISTIC": 0, "COUNTER": 2, "DISEASE_CONTEXT": 1, "GENERAL": 7}
 
     policy = route_prediction_set(conformal_set, anchor).policy
     combined = {

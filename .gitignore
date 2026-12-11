@@ -1,7 +1,12 @@
 # environment
 .venv/
 __pycache__/
+.pytest_cache/
 *.pyc
+
+# local Azure Container Apps image staging
+.aca-context/
+app-with-probes.json
 
 # data — never commit raw pulls, they're multi-GB and not yours to redistribute
 data/raw/*
@@ -13,6 +18,7 @@ data/processed/*
 
 # secrets, if any API keys come later
 .env
+cases/sealed.json
 
 # notebook checkpoints
 .ipynb_checkpoints/
@@ -37,3 +43,31 @@ outputs/week10/retrieval_strategy_key.csv
 # Week 11 local execution status and aggregate evaluation output
 outputs/week11/week11_execution_status.json
 outputs/week11/retrieval_policy_comparison.json
+
+# Week 11 query diagnostics and versioned retrieval runs stay local
+outputs/week11/retrieval_diagnostics/
+outputs/week11/retrieval_runs/
+
+# Local Fusion V1 reproduction artifacts and embedding cache
+models/fusion_v1_reproduction/
+outputs/fusion_v1_reproduction/
+
+# Local full-dataset Fusion V1 artifacts and embedding cache
+models/fusion_v1_full/
+models/fusion_v1_full_backup_*/
+models/.fusion_v1_full_staging_*/
+outputs/fusion_v1_full/
+models/fusion_v1_full_seeds/
+outputs/fusion_v1_full_seeds/
+models/fusion_v1_pilot_seeds/
+outputs/fusion_v1_pilot_seeds/
+
+# Locally rendered completion-plan PDF supplied outside the source tree
+docs/plans/final_completion_plan.pdf
+
+# Local Week 12 Fusion V1 model binaries remain on the research workstation.
+models/fusion_v1/*.pt
+models/fusion_v1/legacy_scalers/*.joblib
+
+# Live disease-specific Europe PMC retrieval runs and local human annotations
+outputs/live_retrieval/
